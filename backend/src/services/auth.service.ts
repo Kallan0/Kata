@@ -1,20 +1,23 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { Role } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import { env } from '../config/env';
 import { prisma } from '../db/prisma';
 import { ConflictError, UnauthorizedError } from '../middleware/errorHandler';
 import { LoginInput, RegisterInput } from '../schemas/auth.schema';
+import { AuthenticatedUser } from '../types/express';
 
 const BCRYPT_ROUNDS = 10;
 
-const publicUserSelect = {
-  id: true,
-  email: true,
-  name: true,
-  role: true,
-  createdAt: true,
-} as const;
+function toPublicUser(user: Pick<User, 'id' | 'email' | 'name' | 'role' | 'createdAt'>): AuthenticatedUser {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+}
 
 export class AuthService {
   /**
@@ -37,11 +40,9 @@ export class AuthService {
         password: hashedPassword,
         role: Role.USER,
       },
-      select: publicUserSelect,
     });
 
-    const token = this.signToken(user.id, user.email, user.role);
-    return { user, token };
+    return this.buildAuthSession(user);
   }
 
   /**
@@ -51,32 +52,21 @@ export class AuthService {
     const user = await prisma.user.findUnique({
       where: { email: input.email },
     });
-    if (!user) {
+    if (!user || !(await bcrypt.compare(input.password, user.password))) {
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    const valid = await bcrypt.compare(input.password, user.password);
-    if (!valid) {
-      throw new UnauthorizedError('Invalid email or password');
-    }
-
-    const token = this.signToken(user.id, user.email, user.role);
-    return {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
-      token,
-    };
+    return this.buildAuthSession(user);
   }
 
-  private signToken(userId: string, email: string, role: Role): string {
-    return jwt.sign({ sub: userId, email, role }, env.JWT_SECRET, {
-      expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
-    });
+  private buildAuthSession(user: User) {
+    const publicUser = toPublicUser(user);
+    const token = jwt.sign(
+      { sub: publicUser.id, email: publicUser.email, role: publicUser.role },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] },
+    );
+    return { user: publicUser, token };
   }
 }
 

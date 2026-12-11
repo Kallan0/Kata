@@ -6,13 +6,12 @@ import { authService } from '../services/auth.service';
 
 const COOKIE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-function getCookieOptions(): CookieOptions {
+function baseCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     sameSite: 'strict',
     secure: env.NODE_ENV === 'production',
     path: '/',
-    maxAge: COOKIE_MAX_AGE_MS,
   };
 }
 
@@ -20,7 +19,10 @@ export class AuthController {
   async register(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const result = await authService.register(req.body as RegisterInput);
-      res.cookie(AUTH_COOKIE_NAME, result.token, getCookieOptions());
+      res.cookie(AUTH_COOKIE_NAME, result.token, {
+        ...baseCookieOptions(),
+        maxAge: COOKIE_MAX_AGE_MS,
+      });
       res.status(201).json({ user: result.user });
     } catch (err) {
       next(err);
@@ -30,7 +32,10 @@ export class AuthController {
   async login(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const result = await authService.login(req.body as LoginInput);
-      res.cookie(AUTH_COOKIE_NAME, result.token, getCookieOptions());
+      res.cookie(AUTH_COOKIE_NAME, result.token, {
+        ...baseCookieOptions(),
+        maxAge: COOKIE_MAX_AGE_MS,
+      });
       res.status(200).json({ user: result.user });
     } catch (err) {
       next(err);
@@ -42,12 +47,7 @@ export class AuthController {
   }
 
   logout(_req: Request, res: Response): void {
-    res.clearCookie(AUTH_COOKIE_NAME, {
-      httpOnly: true,
-      sameSite: 'strict',
-      secure: env.NODE_ENV === 'production',
-      path: '/',
-    });
+    res.clearCookie(AUTH_COOKIE_NAME, baseCookieOptions());
     res.status(200).json({ message: 'Logged out successfully' });
   }
 }
