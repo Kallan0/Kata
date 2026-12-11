@@ -2,6 +2,29 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../lib/format';
 
+function NavLinks({ isAdmin }: { isAdmin: boolean }) {
+  const navPillClass = ({ isActive }: { isActive: boolean }) =>
+    isActive
+      ? 'px-lg py-xs rounded-pill bg-surface text-ink font-label text-meta shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+      : 'px-lg py-xs rounded-pill text-ink hover:text-burgundy font-label text-meta transition-colors duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy';
+
+  return (
+    <>
+      <NavLink to="/" end className={navPillClass}>
+        Explore
+      </NavLink>
+      <NavLink to="/bookings" className={navPillClass}>
+        My Bookings
+      </NavLink>
+      {isAdmin && (
+        <NavLink to="/admin" className={navPillClass}>
+          Admin
+        </NavLink>
+      )}
+    </>
+  );
+}
+
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -10,15 +33,12 @@ export function Navbar() {
     return null;
   }
 
+  const isAdmin = user.role === 'ADMIN';
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
-
-  const navPillClass = ({ isActive }: { isActive: boolean }) =>
-    isActive
-      ? 'px-lg py-xs rounded-pill bg-surface text-ink font-label text-meta shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
-      : 'px-lg py-xs rounded-pill text-ink hover:text-burgundy font-label text-meta transition-colors duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy';
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur-md">
@@ -35,17 +55,7 @@ export function Navbar() {
           aria-label="Primary"
           className="hidden items-center gap-xs rounded-pill bg-neutral-soft p-xs sm:flex"
         >
-          <NavLink to="/" end className={navPillClass}>
-            Explore
-          </NavLink>
-          <NavLink to="/bookings" className={navPillClass}>
-            My Bookings
-          </NavLink>
-          {user.role === 'ADMIN' && (
-            <NavLink to="/admin" className={navPillClass}>
-              Admin
-            </NavLink>
-          )}
+          <NavLinks isAdmin={isAdmin} />
         </nav>
 
         <div className="flex items-center gap-sm">
@@ -65,22 +75,11 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Compact mobile nav bar matching pill aesthetic */}
       <nav
         aria-label="Mobile"
         className="flex items-center justify-center gap-xs border-t border-border bg-neutral-soft/80 px-lg py-xs sm:hidden"
       >
-        <NavLink to="/" end className={navPillClass}>
-          Explore
-        </NavLink>
-        <NavLink to="/bookings" className={navPillClass}>
-          My Bookings
-        </NavLink>
-        {user.role === 'ADMIN' && (
-          <NavLink to="/admin" className={navPillClass}>
-            Admin
-          </NavLink>
-        )}
+        <NavLinks isAdmin={isAdmin} />
       </nav>
     </header>
   );
