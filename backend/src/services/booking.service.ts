@@ -1,7 +1,7 @@
-import { Booking, BookingStatus, Event } from '@prisma/client';
+import { Booking, BookingStatus, Event, Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../middleware/errorHandler';
-import { EventDto } from './event.service';
+import { EventDto, toEventDto } from './event.service';
 
 export interface BookingDto {
   id: string;
@@ -14,7 +14,9 @@ export interface BookingDto {
   event: EventDto;
 }
 
-function toBookingDto(booking: Booking & { event: Event }): BookingDto {
+type BookingWithEvent = Booking & { event: Event };
+
+function toBookingDto(booking: BookingWithEvent): BookingDto {
   return {
     id: booking.id,
     userId: booking.userId,
@@ -23,11 +25,42 @@ function toBookingDto(booking: Booking & { event: Event }): BookingDto {
     totalPrice: Number(booking.totalPrice),
     status: booking.status,
     bookedAt: booking.bookedAt,
-    event: {
-      ...booking.event,
-      ticketPrice: Number(booking.event.ticketPrice),
-    },
+    event: toEventDto(booking.event),
   };
+}
+
+async function throwBookingPreconditionError(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  now: Date,
+): Promise<never> {
+  const existing = await tx.event.findUnique({ where: { id: eventId } });
+  if (!existing) {
+    throw new NotFoundError('Event not found');
+  }
+  if (existing.dateTime <= now) {
+    throw new BadRequestError('Cannot book tickets for an event that has already started');
+  }
+  throw new BadRequestError('Not enough seats available for this booking');
+}
+
+function assertCancellableBooking(
+  existing: BookingWithEvent | null,
+  userId: string,
+  now: Date,
+): asserts existing is BookingWithEvent {
+  if (!existing) {
+    throw new NotFoundError('Booking not found');
+  }
+  if (existing.userId !== userId) {
+    throw new ForbiddenError('You can only cancel your own bookings');
+  }
+  if (existing.status === BookingStatus.CANCELLED) {
+    throw new BadRequestError('Booking is already cancelled');
+  }
+  if (existing.event.dateTime <= now) {
+    throw new BadRequestError('Cannot cancel a booking after the event has started');
+  }
 }
 
 export class BookingService {
@@ -51,14 +84,7 @@ export class BookingService {
       });
 
       if (decremented.count === 0) {
-        const existing = await tx.event.findUnique({ where: { id: eventId } });
-        if (!existing) {
-          throw new NotFoundError('Event not found');
-        }
-        if (existing.dateTime <= now) {
-          throw new BadRequestError('Cannot book tickets for an event that has already started');
-        }
-        throw new BadRequestError('Not enough seats available for this booking');
+        await throwBookingPreconditionError(tx, eventId, now);
       }
 
       const event = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
@@ -105,18 +131,7 @@ export class BookingService {
         include: { event: true },
       });
 
-      if (!existing) {
-        throw new NotFoundError('Booking not found');
-      }
-      if (existing.userId !== userId) {
-        throw new ForbiddenError('You can only cancel your own bookings');
-      }
-      if (existing.status === BookingStatus.CANCELLED) {
-        throw new BadRequestError('Booking is already cancelled');
-      }
-      if (existing.event.dateTime <= now) {
-        throw new BadRequestError('Cannot cancel a booking after the event has started');
-      }
+      assertCancellableBooking(existing, userId, now);
 
       const updated = await tx.booking.updateMany({
         where: {

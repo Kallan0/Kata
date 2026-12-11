@@ -16,7 +16,7 @@ export interface EventDto {
   updatedAt: Date;
 }
 
-function toEventDto(event: Event): EventDto {
+export function toEventDto(event: Event): EventDto {
   return {
     ...event,
     ticketPrice: Number(event.ticketPrice),
