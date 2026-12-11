@@ -1,1 +1,93 @@
 @import "tailwindcss";
+
+@theme {
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-border: #e5e5ea;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-burgundy: #7a1c2e;
+  --color-burgundy-hover: #5e1422;
+  --color-burgundy-soft: #f6ecee;
+  --color-neutral-soft: #ebebf0;
+  --color-green-soft: #e9f5ee;
+  --color-green-ink: #1a6b3c;
+  --color-on-accent: #ffffff;
+
+  --radius-input: 12px;
+  --radius-card: 18px;
+  --radius-pill: 9999px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+  --spacing-3xl: 32px;
+  --spacing-section: 48px;
+
+  --font-title: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-meta: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+
+  --text-page-title: 32px;
+  --text-page-title--line-height: 38px;
+  --text-page-title--letter-spacing: -0.025em;
+  --text-page-title--font-weight: 700;
+
+  --text-card-title: 19px;
+  --text-card-title--line-height: 25px;
+  --text-card-title--letter-spacing: -0.015em;
+  --text-card-title--font-weight: 600;
+
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 400;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-meta--font-weight: 500;
+
+  --text-label-xs: 12px;
+  --text-label-xs--line-height: 16px;
+  --text-label-xs--font-weight: 600;
+
+  --transition-duration-stepper: 180ms;
+  --transition-timing-function-stepper: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.animate-fade-up {
+  animation: fadeUp 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}

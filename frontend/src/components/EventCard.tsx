@@ -1,23 +1,25 @@
 import { useState } from 'react';
-import { Calendar, Clock, MapPin, Minus, Plus, Ticket } from 'lucide-react';
+import { Calendar, MapPin, Minus, Plus } from 'lucide-react';
+import { formatEventSchedule, formatPrice } from '../lib/format';
 import type { EventItem } from '../types';
 
 interface EventCardProps {
   event: EventItem;
   onBook: (eventId: string, tickets: number) => Promise<void>;
+  onSelect?: (event: EventItem) => void;
 }
 
-function getTimeStatus(dateIso: string): {
+export function getEventTimeStatus(dateIso: string): {
   isPast: boolean;
   badgeText: string | null;
-  badgeStyle: string;
+  isUrgent: boolean;
 } {
   const diffMs = new Date(dateIso).getTime() - Date.now();
   if (diffMs <= 0) {
     return {
       isPast: true,
       badgeText: 'Event has started',
-      badgeStyle: 'bg-slate-800 text-slate-300 border-slate-700',
+      isUrgent: false,
     };
   }
 
@@ -26,7 +28,7 @@ function getTimeStatus(dateIso: string): {
     return {
       isPast: false,
       badgeText: 'About to start',
-      badgeStyle: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      isUrgent: true,
     };
   }
   if (diffHours <= 23) {
@@ -34,30 +36,22 @@ function getTimeStatus(dateIso: string): {
     return {
       isPast: false,
       badgeText: `Starts in ${roundedHours}h`,
-      badgeStyle: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+      isUrgent: false,
     };
   }
 
-  return { isPast: false, badgeText: null, badgeStyle: '' };
+  return { isPast: false, badgeText: null, isUrgent: false };
 }
 
-export function EventCard({ event, onBook }: EventCardProps) {
+export function EventCard({ event, onBook, onSelect }: EventCardProps) {
   const [stepperOpen, setStepperOpen] = useState(false);
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
 
-  const { isPast, badgeText, badgeStyle } = getTimeStatus(event.dateTime);
+  const { isPast, badgeText, isUrgent } = getEventTimeStatus(event.dateTime);
   const isSoldOut = event.seatsAvailable <= 0;
   const isBookable = !isPast && !isSoldOut;
-
-  const formattedDate = new Date(event.dateTime).toLocaleString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const isLowSeats = !isPast && event.seatsAvailable > 0 && event.seatsAvailable <= 10;
 
   const handleOpenStepper = () => {
     setTickets(1);
@@ -89,83 +83,117 @@ export function EventCard({ event, onBook }: EventCardProps) {
     }
   };
 
+  const seatBadgeText = isPast
+    ? 'Closed'
+    : isSoldOut
+      ? 'Sold Out'
+      : `${event.seatsAvailable} seats left`;
+
+  const seatBadgeStyle = isPast
+    ? 'bg-neutral-soft text-muted'
+    : isLowSeats
+      ? 'bg-burgundy-soft text-burgundy'
+      : 'bg-neutral-soft text-ink';
+
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-5 shadow-lg transition hover:border-indigo-500/40">
-      <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium capitalize text-indigo-300">
-              {event.category}
-            </span>
-            <span className="font-mono text-xs text-slate-400">{event.eventCode}</span>
-          </div>
+    <article className="flex flex-col justify-between gap-xl rounded-card border border-border bg-surface p-2xl shadow-sm transition-shadow duration-stepper ease-stepper hover:shadow-md">
+      <div className="flex flex-col gap-md">
+        <div className="flex items-center justify-between gap-sm">
+          <span className="font-label text-label-xs capitalize text-muted">{event.category}</span>
           {badgeText && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${badgeStyle}`}
+              className={`inline-flex items-center rounded-pill px-md py-xs font-label text-label-xs tabular-nums ${
+                isPast
+                  ? 'bg-neutral-soft text-muted'
+                  : isUrgent
+                    ? 'bg-burgundy-soft text-burgundy'
+                    : 'bg-neutral-soft text-ink'
+              }`}
             >
-              <Clock className="h-3 w-3" />
               {badgeText}
             </span>
           )}
         </div>
 
-        <h3 className="mb-2 text-lg font-semibold text-white">{event.name}</h3>
+        <h2 className="font-title text-card-title text-balance text-ink">
+          {onSelect ? (
+            <button
+              type="button"
+              onClick={() => onSelect(event)}
+              className="text-left transition-colors duration-stepper ease-stepper hover:text-burgundy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-sm"
+            >
+              {event.name}
+            </button>
+          ) : (
+            event.name
+          )}
+        </h2>
 
-        <div className="space-y-1.5 text-sm text-slate-300">
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+        <div className="flex flex-col gap-xs font-body text-body-sm text-muted">
+          <div className="flex items-center gap-xs">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{event.venue}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-            <span>{formattedDate}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <Ticket className="h-4 w-4 shrink-0 text-slate-400" />
-            <span>
-              {event.seatsAvailable > 0
-                ? `${event.seatsAvailable} seats available`
-                : 'No seats remaining'}
-            </span>
-          </p>
+          </div>
+          <div className="flex items-center gap-xs tabular-nums">
+            <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{formatEventSchedule(event.dateTime)}</span>
+          </div>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
-        <div>
-          <span className="block text-xs text-slate-400">Ticket Price</span>
-          <span className="text-xl font-bold text-white">${event.ticketPrice.toFixed(2)}</span>
+      <div className="flex flex-col gap-md border-t border-border pt-md">
+        <div className="flex items-center justify-between">
+          <span
+            className={`font-title text-card-title tabular-nums ${
+              isPast ? 'text-muted' : 'text-ink'
+            }`}
+          >
+            {formatPrice(event.ticketPrice)}
+          </span>
+          <span
+            className={`rounded-pill px-md py-xs font-label text-label-xs tabular-nums ${seatBadgeStyle}`}
+          >
+            {seatBadgeText}
+          </span>
         </div>
 
         {!isBookable ? (
           <button
             type="button"
             disabled
-            className="cursor-not-allowed rounded-xl bg-slate-800 px-4 py-2 text-sm font-medium text-slate-400"
+            className={`min-h-10 w-full cursor-not-allowed rounded-pill bg-neutral-soft px-lg py-sm font-label text-meta ${
+              isPast ? 'text-muted' : 'text-ink'
+            }`}
           >
-            {isPast ? 'Event Started' : 'Sold Out'}
+            {isPast ? 'Book' : 'Sold Out'}
           </button>
         ) : !stepperOpen ? (
-          <button
-            type="button"
-            onClick={handleOpenStepper}
-            className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
-          >
-            Book
-          </button>
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={handleOpenStepper}
+              className="min-h-10 w-full rounded-pill bg-burgundy px-lg py-sm font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
+            >
+              Book
+            </button>
+          </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center rounded-xl border border-slate-700 bg-slate-950">
+          <div className="animate-fade-up flex items-center gap-sm">
+            <div
+              className="inline-flex items-center gap-xs rounded-pill bg-neutral-soft p-xs"
+              role="group"
+              aria-label="Ticket quantity"
+            >
               <button
                 type="button"
                 aria-label="Decrease tickets"
                 onClick={handleDecrement}
                 disabled={submitting}
-                className="p-2 text-slate-300 transition hover:text-white disabled:opacity-40"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-pill bg-surface text-ink shadow-sm transition-colors duration-stepper ease-stepper hover:bg-canvas disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="min-w-[2rem] text-center text-sm font-semibold text-white">
+              <span className="w-6 text-center font-label text-meta tabular-nums text-ink">
                 {tickets}
               </span>
               <button
@@ -173,20 +201,21 @@ export function EventCard({ event, onBook }: EventCardProps) {
                 aria-label="Increase tickets"
                 onClick={handleIncrement}
                 disabled={submitting || tickets >= event.seatsAvailable}
-                className="p-2 text-slate-300 transition hover:text-white disabled:opacity-40"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-pill bg-surface text-ink shadow-sm transition-colors duration-stepper ease-stepper hover:bg-canvas disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
             <button
               type="button"
+              aria-live="polite"
               onClick={handleConfirm}
               disabled={submitting}
-              className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+              className="min-h-10 flex-1 rounded-pill bg-burgundy px-lg py-sm font-label text-meta tabular-nums text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
             >
               {submitting
                 ? 'Booking...'
-                : `Confirm ($${(event.ticketPrice * tickets).toFixed(2)})`}
+                : `Confirm (${formatPrice(Number((event.ticketPrice * tickets).toFixed(2)))})`}
             </button>
           </div>
         )}
