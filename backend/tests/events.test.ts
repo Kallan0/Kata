@@ -257,6 +257,11 @@ describe('Events CRUD & Search', () => {
       expect(byDateRange.status).toBe(200);
       expect(byDateRange.body.events).toHaveLength(1);
       expect(byDateRange.body.events[0].eventCode).toBe('SRCH-2');
+
+      const byCombinedQ = await agent.get('/api/events/search?q=moscone');
+      expect(byCombinedQ.status).toBe(200);
+      expect(byCombinedQ.body.events).toHaveLength(1);
+      expect(byCombinedQ.body.events[0].eventCode).toBe('SRCH-2');
     });
   });
 
