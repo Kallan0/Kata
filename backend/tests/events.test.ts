@@ -301,7 +301,9 @@ describe('Events CRUD & Search', () => {
       });
       expect(conflictUpdate.status).toBe(409);
 
-      const missingUpdate = await agent.put('/api/events/non-existent-id').send({ name: 'X' });
+      const missingUpdate = await agent
+        .put('/api/events/non-existent-id')
+        .send({ name: 'Updated Name' });
       expect(missingUpdate.status).toBe(404);
     });
 
