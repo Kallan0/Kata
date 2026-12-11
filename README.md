@@ -1,4 +1,4 @@
-# KataEvents — Event Ticket Booking System
+# Eventful — Event Ticket Booking System
 
 A full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)** following a strict **Red → Green → Refactor** commit history, clean **SOLID** layering, atomic database transactions, and a modern React + Tailwind CSS single-page application.
 
@@ -73,7 +73,7 @@ npm run dev
 | **Admin** | `admin@kataevents.com` | `Admin@123456` |
 | **User** | `user@kataevents.com` | `User@123456` |
 
-*(The `/login` page also provides quick "Fill User" and "Fill Admin" convenience buttons.)*
+*(Use `admin@kataevents.com` / `Admin@123456` or `user@kataevents.com` / `User@123456` on `/login`.)*
 
 ---
 
@@ -87,7 +87,7 @@ npm run dev
 | `GET` | `/api/auth/me` | Protected | Return current authenticated user profile |
 | `POST` | `/api/auth/logout` | Public | Clear session cookie |
 | `GET` | `/api/events` | Protected | List upcoming events (`?includePast=true` for all) |
-| `GET` | `/api/events/search` | Protected | Filter by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
+| `GET` | `/api/events/search` | Protected | Filter by `q` (name/venue), `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
 | `POST` | `/api/events` | Admin | Create an event (enforces unique `eventCode`) |
 | `PUT` | `/api/events/:id` | Admin | Update event details (preserves unique `eventCode`) |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event (`409` if bookings exist) |
@@ -113,19 +113,20 @@ npm run dev
   - `src/services/booking.service.ts`: `94.16%`
 
 ### Frontend (`cd frontend && npm test`)
-- **2 test files, 6 / 6 tests passed:**
-  - `src/components/EventCard.test.tsx` (3 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($totalPrice)`), sold-out/started disabled states
+- **3 test files, 7 / 7 tests passed:**
+  - `src/components/EventCard.test.tsx` (3 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($total)`), sold-out/past disabled states, and event detail modal trigger
   - `src/components/ProtectedRoute.test.tsx` (3 tests) — unauthenticated `/login` redirect and `ADMIN` role route enforcement
+  - `src/pages/AuthPage.test.tsx` (1 test) — segmented `Sign In` / `Register` mode switching
 
 ---
 
 ## Application Screenshots
 
-Run both servers (`backend` on `:4000`, `frontend` on `:5173`) and open `http://localhost:5173` to explore:
-- **Login & Registration (`/login`, `/register`):** Cookie-authenticated forms with inline validation and quick demo credential helpers.
-- **Events Dashboard (`/`):** Upcoming / Past tabs, debounced URL-synced filters (`useSearchParams`), live time-status badges, and inline ticket booking steppers.
-- **My Bookings (`/bookings`):** Booking history with `CONFIRMED` / `CANCELLED` badges, snapshotted totals, and pre-start cancellation.
-- **Admin Panel (`/admin`):** Event creation, inline editing, seat inventory increments, and safe deletion.
+Run both servers (`backend` on `:4000`, `frontend` on `:5173`) and open `http://localhost:5173` to explore the 4 **Eventful** screens:
+- **Sign In & Register (`/login`, `/register`):** Segmented Sign In / Register switcher with inline error feedback.
+- **Explore Events (`/`):** Frosted-glass pill navigation, Upcoming / Past segmented control, debounced URL-synced filters (`useSearchParams`), live time-status badges, inline ticket stepper, and Event Details overlay modal.
+- **My Bookings (`/bookings`):** Booking history cards with `CONFIRMED` / `CANCELLED` status pills, snapshotted totals, and pre-start cancellation.
+- **Admin Dashboard (`/admin`):** Minimalist events table with rounded Add/Edit Event modal, Add Seats modal, and safe deletion.
 
 *(You can add captured PNG screenshots into `docs/screenshots/` and embed them here prior to final submission.)*
 
