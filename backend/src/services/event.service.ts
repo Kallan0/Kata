@@ -41,6 +41,11 @@ function buildEventWhere(filters: EventQueryInput): Prisma.EventWhereInput {
   if (filters.maxPrice !== undefined) {
     conditions.push({ ticketPrice: { lte: filters.maxPrice } });
   }
+  if (filters.q) {
+    conditions.push({
+      OR: [{ name: { contains: filters.q } }, { venue: { contains: filters.q } }],
+    });
+  }
   if (filters.name) {
     conditions.push({ name: { contains: filters.name } });
   }

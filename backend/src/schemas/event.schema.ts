@@ -26,6 +26,7 @@ export const eventQuerySchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((v) => v === 'true'),
+  q: z.string().trim().optional(),
   name: z.string().trim().optional(),
   venue: z.string().trim().optional(),
   category: z.string().trim().optional(),
