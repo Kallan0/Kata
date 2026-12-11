@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { RotateCcw, Search } from 'lucide-react';
+import { AlertBanner } from '../components/AlertBanner';
 import { EventCard } from '../components/EventCard';
 import { apiFetch, ApiError } from '../lib/api';
 import type { BookingItem, EventItem } from '../types';
@@ -245,25 +246,18 @@ export function EventsPage() {
       </section>
 
       {banner && (
-        <div
-          role="status"
-          className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
-        >
-          <span>{banner}</span>
-          <Link to="/bookings" className="font-semibold underline hover:text-emerald-200">
-            View My Bookings
-          </Link>
-        </div>
+        <AlertBanner
+          variant="success"
+          message={banner}
+          action={
+            <Link to="/bookings" className="font-semibold underline hover:text-emerald-200">
+              View My Bookings
+            </Link>
+          }
+        />
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-        >
-          {error}
-        </div>
-      )}
+      {error && <AlertBanner variant="error" message={error} />}
 
       {loading ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

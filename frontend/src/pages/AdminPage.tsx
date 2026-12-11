@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import { AlertBanner } from '../components/AlertBanner';
 import { apiFetch, ApiError } from '../lib/api';
 import type { EventItem } from '../types';
 
@@ -146,23 +147,9 @@ export function AdminPage() {
         </p>
       </div>
 
-      {message && (
-        <div
-          role="status"
-          className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
-        >
-          {message}
-        </div>
-      )}
+      {message && <AlertBanner variant="success" message={message} />}
 
-      {error && (
-        <div
-          role="alert"
-          className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-        >
-          {error}
-        </div>
-      )}
+      {error && <AlertBanner variant="error" message={error} />}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {/* Create / Edit Form */}

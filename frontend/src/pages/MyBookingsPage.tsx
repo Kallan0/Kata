@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
+import { AlertBanner } from '../components/AlertBanner';
 import { apiFetch, ApiError } from '../lib/api';
 import type { BookingItem } from '../types';
 
@@ -50,14 +51,7 @@ export function MyBookingsPage() {
         </p>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-        >
-          {error}
-        </div>
-      )}
+      {error && <AlertBanner variant="error" message={error} />}
 
       {loading ? (
         <div className="space-y-4">

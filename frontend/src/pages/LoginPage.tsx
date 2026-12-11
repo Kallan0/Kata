@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Lock, Mail } from 'lucide-react';
+import { AlertBanner } from '../components/AlertBanner';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 
@@ -49,14 +50,7 @@ export function LoginPage() {
         <h1 className="text-2xl font-bold text-white">Welcome back</h1>
         <p className="mt-1 text-sm text-slate-400">Sign in to browse and book upcoming events.</p>
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-          >
-            {error}
-          </div>
-        )}
+        {error && <AlertBanner variant="error" message={error} className="mt-4" />}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
