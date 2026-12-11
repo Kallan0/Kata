@@ -103,6 +103,19 @@ export class EventService {
     return toEventDto(updated);
   }
 
+  async addSeats(id: string, seats: number): Promise<EventDto> {
+    const existing = await prisma.event.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) {
+      throw new NotFoundError('Event not found');
+    }
+
+    const updated = await prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+    return toEventDto(updated);
+  }
+
   async deleteEvent(id: string): Promise<void> {
     const existing = await prisma.event.findUnique({
       where: { id },
