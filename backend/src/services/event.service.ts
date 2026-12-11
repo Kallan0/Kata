@@ -23,15 +23,54 @@ function toEventDto(event: Event): EventDto {
   };
 }
 
+function buildEventWhere(filters: EventQueryInput): Prisma.EventWhereInput {
+  const conditions: Prisma.EventWhereInput[] = [];
+
+  if (!filters.includePast) {
+    conditions.push({ dateTime: { gt: new Date() } });
+  }
+  if (filters.startDate) {
+    conditions.push({ dateTime: { gte: filters.startDate } });
+  }
+  if (filters.endDate) {
+    conditions.push({ dateTime: { lte: filters.endDate } });
+  }
+  if (filters.minPrice !== undefined) {
+    conditions.push({ ticketPrice: { gte: filters.minPrice } });
+  }
+  if (filters.maxPrice !== undefined) {
+    conditions.push({ ticketPrice: { lte: filters.maxPrice } });
+  }
+  if (filters.name) {
+    conditions.push({ name: { contains: filters.name } });
+  }
+  if (filters.venue) {
+    conditions.push({ venue: { contains: filters.venue } });
+  }
+
+  return conditions.length > 0 ? { AND: conditions } : {};
+}
+
 export class EventService {
-  async createEvent(input: CreateEventInput): Promise<EventDto> {
-    const existing = await prisma.event.findUnique({
-      where: { eventCode: input.eventCode },
-      select: { id: true },
+  /**
+   * Lists and filters events through a single shared query path used by both
+   * GET /api/events and GET /api/events/search.
+   */
+  async listEvents(filters: EventQueryInput = { includePast: false }): Promise<EventDto[]> {
+    const events = await prisma.event.findMany({
+      where: buildEventWhere(filters),
+      orderBy: { dateTime: 'asc' },
     });
-    if (existing) {
-      throw new ConflictError(`An event with event code "${input.eventCode}" already exists`);
-    }
+
+    const filtered = filters.category
+      ? events.filter((e) => e.category.toLowerCase() === filters.category!.toLowerCase())
+      : events;
+
+    return filtered.map(toEventDto);
+  }
+
+  async createEvent(input: CreateEventInput): Promise<EventDto> {
+    await this.ensureUniqueEventCode(input.eventCode);
 
     const event = await prisma.event.create({
       data: {
@@ -47,57 +86,6 @@ export class EventService {
     return toEventDto(event);
   }
 
-  async listUpcoming(includePast = false): Promise<EventDto[]> {
-    const where: Prisma.EventWhereInput = includePast
-      ? {}
-      : { dateTime: { gt: new Date() } };
-
-    const events = await prisma.event.findMany({
-      where,
-      orderBy: { dateTime: 'asc' },
-    });
-    return events.map(toEventDto);
-  }
-
-  async searchEvents(query: EventQueryInput): Promise<EventDto[]> {
-    const dateFilter: Prisma.DateTimeFilter = {};
-    if (!query.includePast) {
-      dateFilter.gt = new Date();
-    }
-    if (query.startDate) {
-      dateFilter.gte = query.startDate;
-    }
-    if (query.endDate) {
-      dateFilter.lte = query.endDate;
-    }
-
-    const priceFilter: Prisma.DecimalFilter = {};
-    if (query.minPrice !== undefined) {
-      priceFilter.gte = query.minPrice;
-    }
-    if (query.maxPrice !== undefined) {
-      priceFilter.lte = query.maxPrice;
-    }
-
-    const where: Prisma.EventWhereInput = {
-      ...(Object.keys(dateFilter).length > 0 ? { dateTime: dateFilter } : {}),
-      ...(Object.keys(priceFilter).length > 0 ? { ticketPrice: priceFilter } : {}),
-      ...(query.name ? { name: { contains: query.name } } : {}),
-      ...(query.venue ? { venue: { contains: query.venue } } : {}),
-    };
-
-    const events = await prisma.event.findMany({
-      where,
-      orderBy: { dateTime: 'asc' },
-    });
-
-    const filtered = query.category
-      ? events.filter((e) => e.category.toLowerCase() === query.category!.toLowerCase())
-      : events;
-
-    return filtered.map(toEventDto);
-  }
-
   async updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {
     const existing = await prisma.event.findUnique({ where: { id } });
     if (!existing) {
@@ -105,13 +93,7 @@ export class EventService {
     }
 
     if (input.eventCode && input.eventCode !== existing.eventCode) {
-      const codeTaken = await prisma.event.findUnique({
-        where: { eventCode: input.eventCode },
-        select: { id: true },
-      });
-      if (codeTaken) {
-        throw new ConflictError(`An event with event code "${input.eventCode}" already exists`);
-      }
+      await this.ensureUniqueEventCode(input.eventCode);
     }
 
     const updated = await prisma.event.update({
@@ -134,6 +116,16 @@ export class EventService {
     }
 
     await prisma.event.delete({ where: { id } });
+  }
+
+  private async ensureUniqueEventCode(eventCode: string): Promise<void> {
+    const existing = await prisma.event.findUnique({
+      where: { eventCode },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new ConflictError(`An event with event code "${eventCode}" already exists`);
+    }
   }
 }
 

@@ -14,18 +14,8 @@ export class EventController {
 
   async list(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const query = req.query as unknown as EventQueryInput;
-      const events = await eventService.listUpcoming(query.includePast);
-      res.status(200).json({ events });
-    } catch (err) {
-      next(err);
-    }
-  }
-
-  async search(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const query = req.query as unknown as EventQueryInput;
-      const events = await eventService.searchEvents(query);
+      const filters = req.query as unknown as EventQueryInput;
+      const events = await eventService.listEvents(filters);
       res.status(200).json({ events });
     } catch (err) {
       next(err);

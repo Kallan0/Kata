@@ -16,7 +16,7 @@ eventRouter.get('/', validate({ query: eventQuerySchema }), (req, res, next) =>
   eventController.list(req, res, next),
 );
 eventRouter.get('/search', validate({ query: eventQuerySchema }), (req, res, next) =>
-  eventController.search(req, res, next),
+  eventController.list(req, res, next),
 );
 eventRouter.post('/', requireAdmin, validate({ body: createEventSchema }), (req, res, next) =>
   eventController.create(req, res, next),
