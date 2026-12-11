@@ -34,7 +34,7 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Login Page')).toBeInTheDocument();
   });
 
-  it('redirects non-admin users away from ADMIN routes and renders for ADMIN', () => {
+  it('redirects non-admin users away from ADMIN routes', () => {
     vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
       user: {
         id: 'u1',
@@ -50,7 +50,7 @@ describe('ProtectedRoute', () => {
       refreshUser: vi.fn(),
     });
 
-    const { rerender } = render(
+    render(
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
           <Route path="/" element={<div>Events Dashboard</div>} />
@@ -67,7 +67,9 @@ describe('ProtectedRoute', () => {
     );
 
     expect(screen.getByText('Events Dashboard')).toBeInTheDocument();
+  });
 
+  it('renders protected ADMIN routes for ADMIN users', () => {
     vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
       user: {
         id: 'a1',
@@ -83,7 +85,7 @@ describe('ProtectedRoute', () => {
       refreshUser: vi.fn(),
     });
 
-    rerender(
+    render(
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
           <Route path="/" element={<div>Events Dashboard</div>} />
