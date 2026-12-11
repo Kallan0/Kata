@@ -1,15 +1,29 @@
-import express from 'express';
-import { prisma } from './db/prisma';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express, { Express } from 'express';
+import { env } from './config/env';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { healthRouter } from './routes/health.routes';
 
-export const app = express();
+/**
+ * Creates and configures the Express application instance.
+ */
+export function createApp(): Express {
+  const app = express();
 
-app.use(express.json());
+  app.use(
+    cors({
+      origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
+      credentials: true,
+    }),
+  );
+  app.use(express.json());
+  app.use(cookieParser());
 
-app.get('/api/health', async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    res.status(200).json({ status: 'ok', database: 'connected' });
-  } catch {
-    res.status(503).json({ status: 'error', database: 'disconnected' });
-  }
-});
+  app.use('/api/health', healthRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}

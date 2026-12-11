@@ -1,6 +1,8 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { app } from '../src/app';
+import { createApp } from '../src/app';
+
+const app = createApp();
 
 describe('GET /api/health', () => {
   it('returns 200 with service and database health status', async () => {
@@ -11,5 +13,12 @@ describe('GET /api/health', () => {
       status: 'ok',
       database: 'connected',
     });
+  });
+
+  it('returns 404 JSON for unknown routes', async () => {
+    const response = await request(app).get('/api/does-not-exist');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toHaveProperty('error');
   });
 });
