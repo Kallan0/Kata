@@ -8,11 +8,11 @@ function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
   return {
     id: 'evt-1',
     eventCode: 'CONC-001',
-    name: 'Midnight Symphony',
-    venue: 'Royal Albert Hall',
+    name: 'Midnight Acoustic Quartet',
+    venue: 'SFJAZZ Center, San Francisco',
     category: 'concert',
     dateTime: new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString(),
-    ticketPrice: 50,
+    ticketPrice: 65,
     seatsAvailable: 3,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -44,39 +44,45 @@ describe('EventCard', () => {
     render(<EventCard event={event} onBook={onBook} />);
 
     await user.click(screen.getByRole('button', { name: /^book$/i }));
-    expect(screen.getByRole('button', { name: /confirm \(\$40\.00\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /confirm \(\$40\)/i })).toBeInTheDocument();
 
     const plusBtn = screen.getByRole('button', { name: /increase tickets/i });
     await user.click(plusBtn);
-    expect(screen.getByRole('button', { name: /confirm \(\$80\.00\)/i })).toBeInTheDocument();
-    expect(plusBtn).toBeDisabled(); // Capped at seatsAvailable=2
+    expect(screen.getByRole('button', { name: /confirm \(\$80\)/i })).toBeInTheDocument();
+    expect(plusBtn).toBeDisabled();
 
     const minusBtn = screen.getByRole('button', { name: /decrease tickets/i });
     await user.click(minusBtn);
-    expect(screen.getByRole('button', { name: /confirm \(\$40\.00\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /confirm \(\$40\)/i })).toBeInTheDocument();
 
-    // Clicking '-' at 1 collapses back to Book
     await user.click(minusBtn);
     expect(screen.getByRole('button', { name: /^book$/i })).toBeInTheDocument();
 
-    // Re-open and confirm 2 tickets
     await user.click(screen.getByRole('button', { name: /^book$/i }));
     await user.click(screen.getByRole('button', { name: /increase tickets/i }));
-    await user.click(screen.getByRole('button', { name: /confirm \(\$80\.00\)/i }));
+    await user.click(screen.getByRole('button', { name: /confirm \(\$80\)/i }));
 
     expect(onBook).toHaveBeenCalledWith('evt-1', 2);
   });
 
-  it('disables booking when sold out or event has started', () => {
+  it('disables booking when sold out or past and opens details when title is clicked', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
     const soldOut = makeEvent({ seatsAvailable: 0 });
-    const { rerender } = render(<EventCard event={soldOut} onBook={vi.fn()} />);
+    const { rerender } = render(
+      <EventCard event={soldOut} onBook={vi.fn()} onSelect={onSelect} />,
+    );
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: /midnight acoustic quartet/i }));
+    expect(onSelect).toHaveBeenCalledWith(soldOut);
 
     const started = makeEvent({
       seatsAvailable: 10,
       dateTime: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
     });
     rerender(<EventCard event={started} onBook={vi.fn()} />);
-    expect(screen.getByRole('button', { name: /event started/i })).toBeDisabled();
+    expect(screen.getByText(/closed/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^book$/i })).toBeDisabled();
   });
 });
