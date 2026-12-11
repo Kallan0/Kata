@@ -16,7 +16,7 @@ export function AlertBanner({ variant, message, action, className = '' }: AlertB
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={`animate-fade-up flex flex-wrap items-center justify-between gap-sm rounded-card border px-lg py-md font-body text-body-sm ${VARIANT_STYLES[variant]} ${className}`}
+      className={`animate-fade-up flex flex-wrap items-center justify-between gap-2 rounded-card border px-4 py-3 font-body text-body-sm ${VARIANT_STYLES[variant]} ${className}`}
     >
       <span>{message}</span>
       {action}

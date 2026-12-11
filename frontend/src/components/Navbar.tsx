@@ -5,8 +5,8 @@ import { getInitials } from '../lib/format';
 function NavLinks({ isAdmin }: { isAdmin: boolean }) {
   const navPillClass = ({ isActive }: { isActive: boolean }) =>
     isActive
-      ? 'px-lg py-xs rounded-pill bg-surface text-ink font-label text-meta shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
-      : 'px-lg py-xs rounded-pill text-ink hover:text-burgundy font-label text-meta transition-colors duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy';
+      ? 'px-4 py-1 rounded-pill bg-surface text-ink font-label text-meta shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+      : 'px-4 py-1 rounded-pill text-ink hover:text-burgundy font-label text-meta transition-colors duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy';
 
   return (
     <>
@@ -42,10 +42,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-lg px-lg md:px-2xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-sm rounded-pill text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-pill text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
         >
           <span className="h-2.5 w-2.5 rounded-pill bg-burgundy" aria-hidden="true" />
           <span className="font-title text-card-title tracking-tight text-ink">Eventful</span>
@@ -53,13 +53,13 @@ export function Navbar() {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-xs rounded-pill bg-neutral-soft p-xs sm:flex"
+          className="hidden items-center gap-1 rounded-pill bg-neutral-soft p-1 sm:flex"
         >
           <NavLinks isAdmin={isAdmin} />
         </nav>
 
-        <div className="flex items-center gap-sm">
-          <div className="inline-flex items-center gap-sm rounded-pill border border-border bg-surface py-xs pl-xs pr-md">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center gap-2 rounded-pill border border-border bg-surface py-1 pl-1 pr-3">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-pill bg-burgundy font-label text-label-xs text-on-accent">
               {getInitials(user.name)}
             </span>
@@ -68,7 +68,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="rounded-pill px-md py-xs font-label text-meta text-muted transition-colors duration-stepper ease-stepper hover:bg-neutral-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+            className="rounded-pill px-3 py-1 font-label text-meta text-muted transition-colors duration-stepper ease-stepper hover:bg-neutral-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
           >
             Sign Out
           </button>
@@ -77,7 +77,7 @@ export function Navbar() {
 
       <nav
         aria-label="Mobile"
-        className="flex items-center justify-center gap-xs border-t border-border bg-neutral-soft/80 px-lg py-xs sm:hidden"
+        className="flex items-center justify-center gap-1 border-t border-border bg-neutral-soft/80 px-4 py-1 sm:hidden"
       >
         <NavLinks isAdmin={isAdmin} />
       </nav>

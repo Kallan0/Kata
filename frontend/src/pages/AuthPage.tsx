@@ -74,16 +74,14 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas px-lg py-section">
-      <div className="flex w-full max-w-md flex-col gap-2xl rounded-card border border-border bg-surface p-3xl shadow-sm">
-        <div className="flex flex-col items-center gap-sm text-center">
-          <div className="inline-flex items-center gap-sm">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
+      <div className="flex w-full max-w-md flex-col gap-6 rounded-card border border-border bg-surface p-8 shadow-sm">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <div className="inline-flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-pill bg-burgundy" aria-hidden="true" />
             <span className="font-title text-card-title text-ink">Eventful</span>
           </div>
-          <h1 className="font-title text-page-title text-ink">
-            {isLogin ? 'Welcome back' : 'Create account'}
-          </h1>
+          <h1 className="font-title text-page-title text-ink">Welcome back</h1>
           <p className="font-body text-body-sm text-muted">
             Sign in to book tickets or manage your events.
           </p>
@@ -93,7 +91,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
         <div
           role="tablist"
           aria-label="Authentication mode"
-          className="grid grid-cols-2 rounded-pill bg-neutral-soft p-xs"
+          className="grid grid-cols-2 rounded-pill bg-neutral-soft p-1"
         >
           <button
             role="tab"
@@ -102,8 +100,8 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             onClick={() => switchMode('login')}
             className={
               isLogin
-                ? 'rounded-pill bg-surface py-sm font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
-                : 'rounded-pill py-sm font-label text-meta text-muted transition-all duration-stepper ease-stepper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                ? 'rounded-pill bg-surface py-2 font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                : 'rounded-pill py-2 font-label text-meta text-muted transition-all duration-stepper ease-stepper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
             }
           >
             Sign In
@@ -115,8 +113,8 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             onClick={() => switchMode('register')}
             className={
               !isLogin
-                ? 'rounded-pill bg-surface py-sm font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
-                : 'rounded-pill py-sm font-label text-meta text-muted transition-all duration-stepper ease-stepper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                ? 'rounded-pill bg-surface py-2 font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                : 'rounded-pill py-2 font-label text-meta text-muted transition-all duration-stepper ease-stepper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
             }
           >
             Register
@@ -125,9 +123,9 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
         {error && <AlertBanner variant="error" message={error} />}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-lg">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!isLogin && (
-            <label className="animate-fade-up flex flex-col gap-xs">
+            <label className="animate-fade-up flex flex-col gap-1">
               <span className="font-label text-label-xs text-muted">Full Name</span>
               <input
                 type="text"
@@ -135,12 +133,12 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Clara Lin"
                 required
-                className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
               />
             </label>
           )}
 
-          <label className="flex flex-col gap-xs">
+          <label className="flex flex-col gap-1">
             <span className="font-label text-label-xs text-muted">Email</span>
             <input
               type="email"
@@ -149,11 +147,11 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="clara@example.com"
               required
-              className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+              className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
             />
           </label>
 
-          <label className="flex flex-col gap-xs">
+          <label className="flex flex-col gap-1">
             <span className="font-label text-label-xs text-muted">Password</span>
             <input
               type="password"
@@ -162,14 +160,14 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+              className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
             />
           </label>
 
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-11 w-full rounded-pill bg-burgundy px-lg py-sm font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
+            className="min-h-11 w-full rounded-pill bg-burgundy px-4 py-2 font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
           >
             {submitting
               ? isLogin

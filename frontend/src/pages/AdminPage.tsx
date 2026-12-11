@@ -161,9 +161,9 @@ export function AdminPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2xl px-lg py-3xl md:px-2xl">
-      <section className="flex flex-col justify-between gap-lg sm:flex-row sm:items-center">
-        <div className="flex flex-col gap-xs">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 md:px-6">
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-1">
           <h1 className="font-title text-page-title text-ink">Admin Dashboard</h1>
           <p className="font-body text-body text-muted">
             Manage event listings, pricing, and seat capacity.
@@ -172,7 +172,7 @@ export function AdminPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex min-h-10 items-center justify-center gap-sm self-start rounded-pill bg-burgundy px-xl py-sm font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2 sm:self-auto"
+          className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-pill bg-burgundy px-5 py-2 font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2 sm:self-auto"
         >
           Add Event
         </button>
@@ -181,7 +181,6 @@ export function AdminPage() {
       {message && <AlertBanner variant="success" message={message} />}
       {error && <AlertBanner variant="error" message={error} />}
 
-      {/* Minimalist Data Table */}
       <section
         aria-label="Events table"
         className="overflow-x-auto rounded-card border border-border bg-surface shadow-sm"
@@ -189,30 +188,30 @@ export function AdminPage() {
         <table className="w-full border-collapse text-left">
           <thead className="border-b border-border">
             <tr>
-              <th scope="col" className="px-xl py-lg font-label text-label-xs text-muted">
+              <th scope="col" className="px-5 py-4 font-label text-label-xs text-muted">
                 Event
               </th>
-              <th scope="col" className="px-xl py-lg font-label text-label-xs text-muted">
+              <th scope="col" className="px-5 py-4 font-label text-label-xs text-muted">
                 Category
               </th>
-              <th scope="col" className="px-xl py-lg font-label text-label-xs text-muted">
+              <th scope="col" className="px-5 py-4 font-label text-label-xs text-muted">
                 Date
               </th>
               <th
                 scope="col"
-                className="px-xl py-lg text-right font-label text-label-xs text-muted"
+                className="px-5 py-4 text-right font-label text-label-xs text-muted"
               >
                 Price
               </th>
               <th
                 scope="col"
-                className="px-xl py-lg text-right font-label text-label-xs text-muted"
+                className="px-5 py-4 text-right font-label text-label-xs text-muted"
               >
                 Seats
               </th>
               <th
                 scope="col"
-                className="px-xl py-lg text-right font-label text-label-xs text-muted"
+                className="px-5 py-4 text-right font-label text-label-xs text-muted"
               >
                 Actions
               </th>
@@ -221,13 +220,13 @@ export function AdminPage() {
           <tbody className="divide-y divide-border">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-xl py-2xl text-center font-body text-body-sm text-muted">
+                <td colSpan={6} className="px-5 py-6 text-center font-body text-body-sm text-muted">
                   Loading events...
                 </td>
               </tr>
             ) : events.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-xl py-2xl text-center font-body text-body-sm text-muted">
+                <td colSpan={6} className="px-5 py-6 text-center font-body text-body-sm text-muted">
                   No events created yet.
                 </td>
               </tr>
@@ -237,7 +236,7 @@ export function AdminPage() {
                   key={ev.id}
                   className="transition-colors duration-stepper ease-stepper hover:bg-canvas"
                 >
-                  <td className="px-xl py-lg">
+                  <td className="px-5 py-4">
                     <div className="flex flex-col">
                       <span className="font-body text-body-sm font-semibold text-ink">
                         {ev.name}
@@ -247,26 +246,26 @@ export function AdminPage() {
                       </span>
                     </div>
                   </td>
-                  <td className="px-xl py-lg">
-                    <span className="rounded-pill bg-neutral-soft px-md py-xs font-label text-label-xs capitalize text-ink">
+                  <td className="px-5 py-4">
+                    <span className="rounded-pill bg-neutral-soft px-3 py-1 font-label text-label-xs capitalize text-ink">
                       {ev.category}
                     </span>
                   </td>
-                  <td className="px-xl py-lg font-body text-body-sm tabular-nums text-muted">
+                  <td className="px-5 py-4 font-body text-body-sm tabular-nums text-muted">
                     {formatShortDate(ev.dateTime)}
                   </td>
-                  <td className="px-xl py-lg text-right font-body text-body-sm tabular-nums text-ink">
+                  <td className="px-5 py-4 text-right font-body text-body-sm tabular-nums text-ink">
                     {formatPrice(ev.ticketPrice)}
                   </td>
                   <td
-                    className={`px-xl py-lg text-right font-body text-body-sm tabular-nums ${
+                    className={`px-5 py-4 text-right font-body text-body-sm tabular-nums ${
                       ev.seatsAvailable === 0 ? 'text-muted' : 'text-ink'
                     }`}
                   >
                     {ev.seatsAvailable}
                   </td>
-                  <td className="px-xl py-lg">
-                    <div className="flex items-center justify-end gap-sm">
+                  <td className="px-5 py-4">
+                    <div className="flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -274,21 +273,21 @@ export function AdminPage() {
                           setSeatAmount('25');
                           setModalError(null);
                         }}
-                        className="rounded-pill bg-neutral-soft px-md py-xs font-label text-label-xs text-ink transition-colors duration-stepper ease-stepper hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+                        className="rounded-pill bg-neutral-soft px-3 py-1 font-label text-label-xs text-ink transition-colors duration-stepper ease-stepper hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
                       >
                         + Add Seats
                       </button>
                       <button
                         type="button"
                         onClick={() => openEditModal(ev)}
-                        className="rounded-pill border border-border bg-surface px-md py-xs font-label text-label-xs text-ink transition-colors duration-stepper ease-stepper hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+                        className="rounded-pill border border-border bg-surface px-3 py-1 font-label text-label-xs text-ink transition-colors duration-stepper ease-stepper hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(ev.id, ev.name)}
-                        className="rounded-pill bg-burgundy-soft px-md py-xs font-label text-label-xs text-burgundy transition-colors duration-stepper ease-stepper hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+                        className="rounded-pill bg-burgundy-soft px-3 py-1 font-label text-label-xs text-burgundy transition-colors duration-stepper ease-stepper hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
                       >
                         Delete
                       </button>
@@ -301,7 +300,6 @@ export function AdminPage() {
         </table>
       </section>
 
-      {/* Rounded Add / Edit Event Modal */}
       {modalOpen && (
         <div
           role="dialog"
@@ -310,9 +308,9 @@ export function AdminPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-lg backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4 backdrop-blur-sm"
         >
-          <div className="animate-modal-in flex w-full max-w-md flex-col gap-xl rounded-card border border-border bg-surface p-2xl shadow-xl">
+          <div className="animate-modal-in flex w-full max-w-md flex-col gap-5 rounded-card border border-border bg-surface p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 id="ios-modal-title" className="font-title text-card-title text-ink">
                 {editingId ? 'Edit Event' : 'Add Event'}
@@ -329,9 +327,9 @@ export function AdminPage() {
 
             {modalError && <AlertBanner variant="error" message={modalError} />}
 
-            <form onSubmit={handleSaveEvent} className="flex flex-col gap-md">
-              <div className="grid grid-cols-2 gap-md">
-                <label className="flex flex-col gap-xs">
+            <form onSubmit={handleSaveEvent} className="flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
                   <span className="font-label text-label-xs text-muted">Event Code</span>
                   <input
                     type="text"
@@ -339,15 +337,15 @@ export function AdminPage() {
                     value={form.eventCode}
                     onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
                     placeholder="CONC-2026-010"
-                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                   />
                 </label>
-                <label className="flex flex-col gap-xs">
+                <label className="flex flex-col gap-1">
                   <span className="font-label text-label-xs text-muted">Category</span>
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                   >
                     <option value="concert">Concert</option>
                     <option value="conference">Conference</option>
@@ -357,7 +355,7 @@ export function AdminPage() {
                 </label>
               </div>
 
-              <label className="flex flex-col gap-xs">
+              <label className="flex flex-col gap-1">
                 <span className="font-label text-label-xs text-muted">Event Name</span>
                 <input
                   type="text"
@@ -365,11 +363,11 @@ export function AdminPage() {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Chamber Strings"
-                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                 />
               </label>
 
-              <label className="flex flex-col gap-xs">
+              <label className="flex flex-col gap-1">
                 <span className="font-label text-label-xs text-muted">Venue</span>
                 <input
                   type="text"
@@ -377,23 +375,23 @@ export function AdminPage() {
                   value={form.venue}
                   onChange={(e) => setForm({ ...form, venue: e.target.value })}
                   placeholder="Grace Cathedral, San Francisco"
-                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                 />
               </label>
 
-              <label className="flex flex-col gap-xs">
+              <label className="flex flex-col gap-1">
                 <span className="font-label text-label-xs text-muted">Date &amp; Time</span>
                 <input
                   type="datetime-local"
                   required
                   value={form.dateTime}
                   onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
-                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                 />
               </label>
 
-              <div className="grid grid-cols-2 gap-md">
-                <label className="flex flex-col gap-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
                   <span className="font-label text-label-xs text-muted">Price ($)</span>
                   <input
                     type="number"
@@ -403,10 +401,10 @@ export function AdminPage() {
                     value={form.ticketPrice}
                     onChange={(e) => setForm({ ...form, ticketPrice: e.target.value })}
                     placeholder="65"
-                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm tabular-nums text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm tabular-nums text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                   />
                 </label>
-                <label className="flex flex-col gap-xs">
+                <label className="flex flex-col gap-1">
                   <span className="font-label text-label-xs text-muted">Seats Available</span>
                   <input
                     type="number"
@@ -416,23 +414,23 @@ export function AdminPage() {
                     value={form.seatsAvailable}
                     onChange={(e) => setForm({ ...form, seatsAvailable: e.target.value })}
                     placeholder="120"
-                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm tabular-nums text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                    className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm tabular-nums text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                   />
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-sm pt-sm">
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="min-h-10 rounded-pill bg-neutral-soft px-lg py-sm font-label text-meta text-ink transition-colors duration-stepper ease-stepper hover:bg-border"
+                  className="min-h-10 rounded-pill bg-neutral-soft px-4 py-2 font-label text-meta text-ink transition-colors duration-stepper ease-stepper hover:bg-border"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-10 rounded-pill bg-burgundy px-xl py-sm font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50"
+                  className="min-h-10 rounded-pill bg-burgundy px-5 py-2 font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : 'Save Event'}
                 </button>
@@ -442,7 +440,6 @@ export function AdminPage() {
         </div>
       )}
 
-      {/* Rounded Add Seats Modal */}
       {seatTarget && (
         <div
           role="dialog"
@@ -451,9 +448,9 @@ export function AdminPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setSeatTarget(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-lg backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4 backdrop-blur-sm"
         >
-          <div className="animate-modal-in flex w-full max-w-sm flex-col gap-xl rounded-card border border-border bg-surface p-2xl shadow-xl">
+          <div className="animate-modal-in flex w-full max-w-sm flex-col gap-5 rounded-card border border-border bg-surface p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 id="add-seats-modal-title" className="font-title text-card-title text-ink">
                 Add Seats
@@ -475,8 +472,8 @@ export function AdminPage() {
 
             {modalError && <AlertBanner variant="error" message={modalError} />}
 
-            <form onSubmit={handleAddSeatsSubmit} className="flex flex-col gap-lg">
-              <label className="flex flex-col gap-xs">
+            <form onSubmit={handleAddSeatsSubmit} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1">
                 <span className="font-label text-label-xs text-muted">Seats to Add</span>
                 <input
                   type="number"
@@ -485,22 +482,22 @@ export function AdminPage() {
                   required
                   value={seatAmount}
                   onChange={(e) => setSeatAmount(e.target.value)}
-                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-md py-sm font-body text-body-sm tabular-nums text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm tabular-nums text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
                 />
               </label>
 
-              <div className="flex items-center justify-end gap-sm">
+              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setSeatTarget(null)}
-                  className="min-h-10 rounded-pill bg-neutral-soft px-lg py-sm font-label text-meta text-ink hover:bg-border"
+                  className="min-h-10 rounded-pill bg-neutral-soft px-4 py-2 font-label text-meta text-ink hover:bg-border"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-10 rounded-pill bg-burgundy px-xl py-sm font-label text-meta text-on-accent hover:bg-burgundy-hover disabled:opacity-50"
+                  className="min-h-10 rounded-pill bg-burgundy px-5 py-2 font-label text-meta text-on-accent hover:bg-burgundy-hover disabled:opacity-50"
                 >
                   {submitting ? 'Adding...' : 'Confirm'}
                 </button>

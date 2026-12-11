@@ -46,8 +46,8 @@ export function MyBookingsPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-2xl px-lg py-3xl md:px-2xl">
-      <section className="flex flex-col gap-xs">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 md:px-6">
+      <section className="flex flex-col gap-1">
         <h1 className="font-title text-page-title text-ink">My Bookings</h1>
         <p className="font-body text-body text-muted">Your reserved tickets and past attendance.</p>
       </section>
@@ -56,7 +56,7 @@ export function MyBookingsPage() {
       {error && <AlertBanner variant="error" message={error} />}
 
       {loading ? (
-        <div className="flex flex-col gap-lg">
+        <div className="flex flex-col gap-4">
           {[1, 2].map((n) => (
             <div
               key={n}
@@ -65,14 +65,14 @@ export function MyBookingsPage() {
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-3xl text-center shadow-sm">
+        <div className="rounded-card border border-border bg-surface p-8 text-center shadow-sm">
           <p className="font-title text-card-title text-ink">No bookings yet</p>
-          <p className="mt-xs font-body text-body-sm text-muted">
+          <p className="mt-1 font-body text-body-sm text-muted">
             Reserve tickets from Explore Events to see them here.
           </p>
         </div>
       ) : (
-        <section aria-label="Booking history" className="flex flex-col gap-lg">
+        <section aria-label="Booking history" className="flex flex-col gap-4">
           {bookings.map((booking) => {
             const eventStarted = new Date(booking.event.dateTime).getTime() <= Date.now();
             const canCancel = booking.status === 'CONFIRMED' && !eventStarted;
@@ -81,12 +81,12 @@ export function MyBookingsPage() {
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-lg rounded-card border border-border bg-surface p-2xl shadow-sm transition-shadow duration-stepper ease-stepper hover:shadow-md sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-card border border-border bg-surface p-6 shadow-sm transition-shadow duration-stepper ease-stepper hover:shadow-md sm:flex-row sm:items-center"
               >
-                <div className="flex flex-col gap-xs">
-                  <div className="flex items-center gap-sm">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center rounded-pill px-md py-xs font-label text-label-xs ${
+                      className={`inline-flex items-center rounded-pill px-3 py-1 font-label text-label-xs ${
                         isConfirmed
                           ? 'bg-green-soft text-green-ink'
                           : 'bg-neutral-soft text-ink'
@@ -113,7 +113,7 @@ export function MyBookingsPage() {
                     type="button"
                     disabled={cancellingId === booking.id}
                     onClick={() => handleCancel(booking.id)}
-                    className="min-h-10 self-start rounded-pill border border-border bg-surface px-lg py-sm font-label text-meta text-ink transition-colors duration-stepper ease-stepper hover:bg-canvas disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy sm:self-center"
+                    className="min-h-10 self-start rounded-pill border border-border bg-surface px-4 py-2 font-label text-meta text-ink transition-colors duration-stepper ease-stepper hover:bg-canvas disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy sm:self-center"
                   >
                     {cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}
                   </button>

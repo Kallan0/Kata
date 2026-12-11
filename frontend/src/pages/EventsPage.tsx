@@ -59,7 +59,6 @@ export function EventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [modalBooking, setModalBooking] = useState(false);
 
-  // Sync debounced text search & filter selects to URL query parameters
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const next = new URLSearchParams();
@@ -180,15 +179,14 @@ export function EventsPage() {
   const selectedAvailable = Boolean(selectedEvent && !selectedStatus?.isPast && !selectedSoldOut);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2xl px-lg py-3xl md:px-2xl">
-      {/* Header & iOS Segmented Control */}
-      <section className="flex flex-col justify-between gap-lg sm:flex-row sm:items-center">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 md:px-6">
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <h1 className="font-title text-page-title text-ink">Explore Events</h1>
 
         <div
           role="tablist"
           aria-label="Event timeframe"
-          className="inline-flex items-center self-start rounded-pill bg-neutral-soft p-xs sm:self-auto"
+          className="inline-flex items-center self-start rounded-pill bg-neutral-soft p-1 sm:self-auto"
         >
           <button
             role="tab"
@@ -197,8 +195,8 @@ export function EventsPage() {
             onClick={() => setTab('upcoming')}
             className={
               tab === 'upcoming'
-                ? 'rounded-pill bg-surface px-lg py-sm font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
-                : 'rounded-pill px-lg py-sm font-label text-meta text-ink transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                ? 'rounded-pill bg-surface px-4 py-2 font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                : 'rounded-pill px-4 py-2 font-label text-meta text-ink transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
             }
           >
             Upcoming
@@ -210,8 +208,8 @@ export function EventsPage() {
             onClick={() => setTab('past')}
             className={
               tab === 'past'
-                ? 'rounded-pill bg-surface px-lg py-sm font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
-                : 'rounded-pill px-lg py-sm font-label text-meta text-ink transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                ? 'rounded-pill bg-surface px-4 py-2 font-label text-meta text-ink shadow-sm transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
+                : 'rounded-pill px-4 py-2 font-label text-meta text-ink transition-all duration-stepper ease-stepper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy'
             }
           >
             Past Events
@@ -219,10 +217,9 @@ export function EventsPage() {
         </div>
       </section>
 
-      {/* Search & Filter Bar */}
       <section
         aria-label="Search and filters"
-        className="flex flex-col items-stretch gap-md lg:flex-row lg:items-center"
+        className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center"
       >
         <label className="relative flex flex-1 items-center">
           <span className="sr-only">Search events, venues</span>
@@ -235,11 +232,11 @@ export function EventsPage() {
             value={queryInput}
             onChange={(e) => setQueryInput(e.target.value)}
             placeholder="Search events, venues..."
-            className="min-h-10 w-full rounded-pill border border-border bg-surface py-sm pl-10 pr-lg font-body text-body-sm text-ink shadow-sm placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+            className="min-h-10 w-full rounded-pill border border-border bg-surface py-2 pl-10 pr-4 font-body text-body-sm text-ink shadow-sm placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
           />
         </label>
 
-        <div className="grid grid-cols-1 items-center gap-sm sm:grid-cols-3 lg:flex">
+        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3 lg:flex">
           <label className="sr-only" htmlFor="filter-category">
             Category
           </label>
@@ -247,7 +244,7 @@ export function EventsPage() {
             id="filter-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="min-h-10 rounded-pill border border-border bg-surface px-lg py-sm font-body text-body-sm text-ink shadow-sm focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+            className="min-h-10 rounded-pill border border-border bg-surface px-4 py-2 font-body text-body-sm text-ink shadow-sm focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
           >
             <option value="">All Categories</option>
             {CATEGORIES.map((cat) => (
@@ -264,7 +261,7 @@ export function EventsPage() {
             id="filter-date"
             value={datePreset}
             onChange={(e) => setDatePreset(e.target.value)}
-            className="min-h-10 rounded-pill border border-border bg-surface px-lg py-sm font-body text-body-sm text-ink shadow-sm focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+            className="min-h-10 rounded-pill border border-border bg-surface px-4 py-2 font-body text-body-sm text-ink shadow-sm focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
           >
             <option value="">Any Date</option>
             <option value="today">Today</option>
@@ -279,7 +276,7 @@ export function EventsPage() {
             id="filter-price"
             value={pricePreset}
             onChange={(e) => setPricePreset(e.target.value)}
-            className="min-h-10 rounded-pill border border-border bg-surface px-lg py-sm font-body text-body-sm text-ink shadow-sm focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+            className="min-h-10 rounded-pill border border-border bg-surface px-4 py-2 font-body text-body-sm text-ink shadow-sm focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
           >
             <option value="">Any Price</option>
             <option value="under-50">Under $50</option>
@@ -290,7 +287,7 @@ export function EventsPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="rounded-pill px-md py-sm text-left font-label text-meta text-burgundy transition-colors duration-stepper ease-stepper hover:text-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy lg:text-center"
+            className="rounded-pill px-3 py-2 text-left font-label text-meta text-burgundy transition-colors duration-stepper ease-stepper hover:text-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy lg:text-center"
           >
             Reset
           </button>
@@ -312,7 +309,7 @@ export function EventsPage() {
       {error && <AlertBanner variant="error" message={error} />}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-xl md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
@@ -321,16 +318,16 @@ export function EventsPage() {
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-3xl text-center shadow-sm">
+        <div className="rounded-card border border-border bg-surface p-8 text-center shadow-sm">
           <p className="font-title text-card-title text-ink">No events found</p>
-          <p className="mt-xs font-body text-body-sm text-muted">
+          <p className="mt-1 font-body text-body-sm text-muted">
             Try adjusting your search or filter selections.
           </p>
         </div>
       ) : (
         <section
           role="tabpanel"
-          className="grid grid-cols-1 items-stretch gap-xl md:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3"
         >
           {events.map((event) => (
             <EventCard
@@ -343,7 +340,6 @@ export function EventsPage() {
         </section>
       )}
 
-      {/* Event Details Overlay Modal */}
       {selectedEvent && selectedStatus && (
         <div
           role="dialog"
@@ -352,24 +348,23 @@ export function EventsPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedEvent(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-lg backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-sm"
         >
-          <div className="animate-modal-in flex w-full max-w-lg flex-col gap-xl rounded-card border border-border bg-surface p-2xl shadow-xl">
-            <div className="flex items-start justify-between gap-md">
-              <div className="flex flex-col gap-xs">
-                <div className="flex items-center gap-sm">
+          <div className="animate-modal-in flex w-full max-w-lg flex-col gap-5 rounded-card border border-border bg-surface p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
                   <span className="font-label text-label-xs capitalize text-muted">
                     {selectedEvent.category}
                   </span>
                   <span
-                    className={`inline-flex items-center rounded-pill px-md py-xs font-label text-label-xs ${
+                    className={`inline-flex items-center rounded-pill px-3 py-1 font-label text-label-xs ${
                       selectedStatus.isUrgent
                         ? 'bg-burgundy-soft text-burgundy'
                         : 'bg-neutral-soft text-ink'
                     }`}
                   >
-                    {selectedStatus.badgeText ??
-                      (selectedSoldOut ? 'Sold Out' : 'Upcoming')}
+                    {selectedStatus.badgeText ?? (selectedSoldOut ? 'Sold Out' : 'Upcoming')}
                   </span>
                 </div>
                 <h2 id="detail-modal-title" className="font-title text-page-title text-ink">
@@ -386,26 +381,26 @@ export function EventsPage() {
               </button>
             </div>
 
-            <div className="flex flex-col gap-md rounded-input border border-border bg-canvas p-lg">
-              <div className="flex items-center justify-between gap-md">
+            <div className="flex flex-col gap-3 rounded-input border border-border bg-canvas p-4">
+              <div className="flex items-center justify-between gap-3">
                 <span className="font-meta text-meta text-muted">Event Code</span>
                 <span className="font-body text-body-sm font-medium text-ink">
                   {selectedEvent.eventCode}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-md">
+              <div className="flex items-center justify-between gap-3">
                 <span className="font-meta text-meta text-muted">Date &amp; Time</span>
                 <span className="font-body text-body-sm font-medium tabular-nums text-ink">
                   {formatEventSchedule(selectedEvent.dateTime)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-md">
+              <div className="flex items-center justify-between gap-3">
                 <span className="font-meta text-meta text-muted">Venue</span>
                 <span className="text-right font-body text-body-sm font-medium text-ink">
                   {selectedEvent.venue}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-md border-t border-border pt-sm">
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
                 <span className="font-meta text-meta text-muted">Availability</span>
                 <span className="font-body text-body-sm font-semibold tabular-nums text-ink">
                   {selectedStatus.isPast
@@ -417,11 +412,11 @@ export function EventsPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-sm">
+            <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedEvent(null)}
-                className="min-h-10 rounded-pill bg-neutral-soft px-lg py-sm font-label text-meta text-ink transition-colors duration-stepper ease-stepper hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+                className="min-h-10 rounded-pill bg-neutral-soft px-4 py-2 font-label text-meta text-ink transition-colors duration-stepper ease-stepper hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
               >
                 Close
               </button>
@@ -431,8 +426,8 @@ export function EventsPage() {
                 onClick={handleModalBook}
                 className={
                   selectedAvailable
-                    ? 'min-h-10 rounded-pill bg-burgundy px-xl py-sm font-label text-meta tabular-nums text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2'
-                    : 'min-h-10 cursor-not-allowed rounded-pill bg-neutral-soft px-xl py-sm font-label text-meta text-ink'
+                    ? 'min-h-10 rounded-pill bg-burgundy px-5 py-2 font-label text-meta tabular-nums text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2'
+                    : 'min-h-10 cursor-not-allowed rounded-pill bg-neutral-soft px-5 py-2 font-label text-meta text-ink'
                 }
               >
                 {modalBooking
