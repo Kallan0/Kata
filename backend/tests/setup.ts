@@ -6,8 +6,10 @@ process.env.NODE_ENV = 'test';
 dotenv.config({ path: path.resolve(process.cwd(), '.env.test'), override: true });
 
 import { prisma } from '../src/db/prisma';
+import { loginRateLimiter } from '../src/middleware/rateLimit';
 
 beforeEach(async () => {
+  loginRateLimiter.reset();
   await prisma.$transaction([
     prisma.booking.deleteMany(),
     prisma.event.deleteMany(),
