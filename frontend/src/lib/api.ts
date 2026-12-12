@@ -1,12 +1,19 @@
 export class ApiError extends Error {
   public readonly status: number;
   public readonly details?: Record<string, string[]>;
+  public readonly retryAfterSeconds?: number;
 
-  constructor(status: number, message: string, details?: Record<string, string[]>) {
+  constructor(
+    status: number,
+    message: string,
+    details?: Record<string, string[]>,
+    retryAfterSeconds?: number,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.details = details;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -39,8 +46,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     if (response.status === 401 && !isAuthCheck && unauthorizedHandler) {
       unauthorizedHandler();
     }
+    const retryAfterHeader = response.headers.get('retry-after');
+    const parsedRetry = retryAfterHeader ? Number(retryAfterHeader) : NaN;
+    const retryAfterSeconds =
+      Number.isFinite(parsedRetry) && parsedRetry > 0 ? Math.ceil(parsedRetry) : undefined;
+
     const message = data?.error || `Request failed with status ${response.status}`;
-    throw new ApiError(response.status, message, data?.details);
+    throw new ApiError(response.status, message, data?.details, retryAfterSeconds);
   }
 
   return data as T;

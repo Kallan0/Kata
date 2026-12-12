@@ -4,6 +4,9 @@ import { AlertBanner } from '../components/AlertBanner';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const DEFAULT_COOLDOWN_SECONDS = 30;
+
 interface AuthPageProps {
   initialMode?: 'login' | 'register';
 }
@@ -18,17 +21,34 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
 
   useEffect(() => {
     setMode(initialMode);
     setError(null);
   }, [initialMode]);
 
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldownSeconds((prev) => {
+        if (prev <= 1) {
+          setFailedAttempts(0);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownSeconds]);
+
   if (user) {
     return <Navigate to="/" replace />;
   }
 
   const isLogin = mode === 'login';
+  const isRateLimited = cooldownSeconds > 0;
 
   const switchMode = (nextMode: 'login' | 'register') => {
     setMode(nextMode);
@@ -37,6 +57,10 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isRateLimited || submitting) {
+      return;
+    }
+
     setError(null);
 
     if (!isLogin && name.trim().length < 2) {
@@ -59,8 +83,29 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
       } else {
         await register(name.trim(), email.trim(), password);
       }
+      setFailedAttempts(0);
       navigate('/');
     } catch (err) {
+      if (err instanceof ApiError && err.status === 429) {
+        const waitSeconds = err.retryAfterSeconds ?? DEFAULT_COOLDOWN_SECONDS;
+        setCooldownSeconds(waitSeconds);
+        setError(err.message);
+        return;
+      }
+
+      if (isLogin) {
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+        if (nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+          setCooldownSeconds(DEFAULT_COOLDOWN_SECONDS);
+          setFailedAttempts(0);
+          setError(
+            `Too many failed attempts. Please wait ${DEFAULT_COOLDOWN_SECONDS}s before trying again.`,
+          );
+          return;
+        }
+      }
+
       setError(
         err instanceof ApiError
           ? err.message
@@ -123,7 +168,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
         {error && <AlertBanner variant="error" message={error} />}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!isLogin && (
             <label className="animate-fade-up flex flex-col gap-1">
               <span className="font-label text-label-xs text-muted">Full Name</span>
@@ -166,16 +211,18 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
           <button
             type="submit"
-            disabled={submitting}
-            className="min-h-11 w-full rounded-pill bg-burgundy px-4 py-2 font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
+            disabled={submitting || isRateLimited}
+            className="min-h-11 w-full rounded-pill bg-burgundy px-4 py-2 font-label text-meta text-on-accent transition-colors duration-stepper ease-stepper hover:bg-burgundy-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2"
           >
-            {submitting
-              ? isLogin
-                ? 'Signing in...'
-                : 'Creating account...'
-              : isLogin
-                ? 'Sign In'
-                : 'Create Account'}
+            {isRateLimited
+              ? `Try again in ${cooldownSeconds}s`
+              : submitting
+                ? isLogin
+                  ? 'Signing in...'
+                  : 'Creating account...'
+                : isLogin
+                  ? 'Sign In'
+                  : 'Create Account'}
           </button>
         </form>
       </div>
