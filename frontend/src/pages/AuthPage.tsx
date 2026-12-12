@@ -11,6 +11,24 @@ interface AuthPageProps {
   initialMode?: 'login' | 'register';
 }
 
+function validateAuthInputs(
+  isLogin: boolean,
+  name: string,
+  email: string,
+  password: string,
+): string | null {
+  if (!isLogin && name.trim().length < 2) {
+    return 'Name must be at least 2 characters.';
+  }
+  if (!email.trim() || !password) {
+    return 'Please enter your email and password.';
+  }
+  if (!isLogin && password.length < 6) {
+    return 'Password must be at least 6 characters.';
+  }
+  return null;
+}
+
 export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   const { user, login, register } = useAuth();
   const navigate = useNavigate();
@@ -55,27 +73,46 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
     setError(null);
   };
 
+  const handleAuthError = (err: unknown) => {
+    if (err instanceof ApiError && err.status === 429) {
+      setCooldownSeconds(err.retryAfterSeconds ?? DEFAULT_COOLDOWN_SECONDS);
+      setError(err.message);
+      return;
+    }
+
+    if (isLogin) {
+      const nextAttempts = failedAttempts + 1;
+      if (nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+        setCooldownSeconds(DEFAULT_COOLDOWN_SECONDS);
+        setFailedAttempts(0);
+        setError(
+          `Too many failed attempts. Please wait ${DEFAULT_COOLDOWN_SECONDS}s before trying again.`,
+        );
+        return;
+      }
+      setFailedAttempts(nextAttempts);
+    }
+
+    setError(
+      err instanceof ApiError
+        ? err.message
+        : isLogin
+          ? 'Unable to sign in. Please try again.'
+          : 'Registration failed. Please try again.',
+    );
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (isRateLimited || submitting) {
+    if (isRateLimited || submitting) return;
+
+    const validationError = validateAuthInputs(isLogin, name, email, password);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
     setError(null);
-
-    if (!isLogin && name.trim().length < 2) {
-      setError('Name must be at least 2 characters.');
-      return;
-    }
-    if (!email.trim() || !password) {
-      setError('Please enter your email and password.');
-      return;
-    }
-    if (!isLogin && password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-
     setSubmitting(true);
     try {
       if (isLogin) {
@@ -86,33 +123,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
       setFailedAttempts(0);
       navigate('/');
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429) {
-        const waitSeconds = err.retryAfterSeconds ?? DEFAULT_COOLDOWN_SECONDS;
-        setCooldownSeconds(waitSeconds);
-        setError(err.message);
-        return;
-      }
-
-      if (isLogin) {
-        const nextAttempts = failedAttempts + 1;
-        setFailedAttempts(nextAttempts);
-        if (nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
-          setCooldownSeconds(DEFAULT_COOLDOWN_SECONDS);
-          setFailedAttempts(0);
-          setError(
-            `Too many failed attempts. Please wait ${DEFAULT_COOLDOWN_SECONDS}s before trying again.`,
-          );
-          return;
-        }
-      }
-
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : isLogin
-            ? 'Unable to sign in. Please try again.'
-            : 'Registration failed. Please try again.',
-      );
+      handleAuthError(err);
     } finally {
       setSubmitting(false);
     }
