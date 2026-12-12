@@ -119,6 +119,30 @@ describe('Authentication & Authorization', () => {
       });
       expect(unknownEmail.status).toBe(401);
     });
+
+    it('rate limits repeated login attempts with 429 Too Many Requests', async () => {
+      await request(app).post('/api/auth/register').send({
+        name: 'Rate Limit User',
+        email: 'ratelimit@example.com',
+        password: 'Password123!',
+      });
+
+      for (let i = 0; i < 5; i += 1) {
+        const res = await request(app).post('/api/auth/login').send({
+          email: 'ratelimit@example.com',
+          password: 'WrongPassword!',
+        });
+        expect(res.status).toBe(401);
+      }
+
+      const blocked = await request(app).post('/api/auth/login').send({
+        email: 'ratelimit@example.com',
+        password: 'Password123!',
+      });
+      expect(blocked.status).toBe(429);
+      expect(blocked.headers['retry-after']).toBeDefined();
+      expect(blocked.body.error).toMatch(/too many login attempts/i);
+    });
   });
 
   describe('GET /api/auth/me & POST /api/auth/logout', () => {
