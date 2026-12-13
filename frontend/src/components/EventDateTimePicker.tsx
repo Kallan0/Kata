@@ -6,19 +6,35 @@ interface EventDateTimePickerProps {
   id?: string;
   value: Date | null;
   onChange: (date: Date | null) => void;
+  minDate?: Date;
+}
+
+const TIME_INTERVAL_MINUTES = 15;
+
+function getInitialDraftDate(value: Date | null, minDate?: Date): Date {
+  if (value) {
+    return value;
+  }
+  if (minDate) {
+    const stepMs = TIME_INTERVAL_MINUTES * 60 * 1000;
+    return new Date(Math.ceil((minDate.getTime() + 60_000) / stepMs) * stepMs);
+  }
+  return new Date();
 }
 
 /**
  * Date & time picker backed by react-datepicker with explicit Cancel / OK confirmation buttons
  * so picking a schedule never collapses or discards the parent event modal.
  */
-export function EventDateTimePicker({ id, value, onChange }: EventDateTimePickerProps) {
+export function EventDateTimePicker({ id, value, onChange, minDate }: EventDateTimePickerProps) {
   const [open, setOpen] = useState(false);
   const [draftDate, setDraftDate] = useState<Date | null>(value);
 
   const handleOpen = () => {
-    setDraftDate(value ?? new Date());
-    setOpen(true);
+    if (!open) {
+      setDraftDate(getInitialDraftDate(value, minDate));
+      setOpen(true);
+    }
   };
 
   const handleCancel = () => {
@@ -27,7 +43,7 @@ export function EventDateTimePicker({ id, value, onChange }: EventDateTimePicker
   };
 
   const handleConfirm = () => {
-    onChange(draftDate ?? new Date());
+    onChange(draftDate ?? getInitialDraftDate(null, minDate));
     setOpen(false);
   };
 
@@ -41,14 +57,16 @@ export function EventDateTimePicker({ id, value, onChange }: EventDateTimePicker
         onInputClick={handleOpen}
         onClickOutside={handleCancel}
         shouldCloseOnSelect={false}
+        minDate={minDate}
+        filterTime={(time) => !minDate || time.getTime() > minDate.getTime()}
         showTimeSelect
-        timeIntervals={15}
+        timeIntervals={TIME_INTERVAL_MINUTES}
         dateFormat="MMM d, yyyy h:mm aa"
         placeholderText="Select date & time"
         showPopperArrow={false}
         popperPlacement="bottom-start"
         calendarClassName="eventful-datepicker"
-        readOnly
+        onChangeRaw={(e) => e?.preventDefault()}
         className="min-h-10 w-full cursor-pointer rounded-input border border-border bg-canvas py-2 pl-3 pr-10 font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
       >
         <div className="clear-both flex items-center justify-end gap-2 border-t border-border bg-surface px-3 py-2">

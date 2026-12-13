@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { AlertBanner } from '../components/AlertBanner';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -32,6 +32,7 @@ export function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [originalDateTime, setOriginalDateTime] = useState<Date | null>(null);
   const [form, setForm] = useState<EventFormState>(INITIAL_FORM);
 
   const [seatTarget, setSeatTarget] = useState<EventItem | null>(null);
@@ -62,19 +63,22 @@ export function AdminPage() {
 
   const openCreateModal = () => {
     setEditingId(null);
+    setOriginalDateTime(null);
     setForm(INITIAL_FORM);
     setModalError(null);
     setModalOpen(true);
   };
 
   const openEditModal = (event: EventItem) => {
+    const parsedDate = new Date(event.dateTime);
     setEditingId(event.id);
+    setOriginalDateTime(parsedDate);
     setForm({
       eventCode: event.eventCode,
       name: event.name,
       venue: event.venue,
       category: event.category.toLowerCase(),
-      dateTime: new Date(event.dateTime),
+      dateTime: parsedDate,
       ticketPrice: String(event.ticketPrice),
       seatsAvailable: String(event.seatsAvailable),
     });
@@ -82,9 +86,18 @@ export function AdminPage() {
     setModalOpen(true);
   };
 
+  const pickerMinDate = useMemo(() => {
+    if (!modalOpen) return undefined;
+    if (editingId && originalDateTime && originalDateTime.getTime() <= Date.now()) {
+      return undefined;
+    }
+    return new Date();
+  }, [modalOpen, editingId, originalDateTime]);
+
   const closeModal = () => {
     setModalOpen(false);
     setEditingId(null);
+    setOriginalDateTime(null);
     setModalError(null);
   };
 
@@ -96,6 +109,13 @@ export function AdminPage() {
 
     if (!form.dateTime) {
       setModalError('Please select a date and time.');
+      return;
+    }
+
+    const isPastDate = form.dateTime.getTime() <= Date.now();
+    const dateChanged = !originalDateTime || form.dateTime.getTime() !== originalDateTime.getTime();
+    if ((!editingId || dateChanged) && isPastDate) {
+      setModalError('Event date and time must be in the future.');
       return;
     }
 
@@ -414,6 +434,7 @@ export function AdminPage() {
                 <EventDateTimePicker
                   id="event-datetime"
                   value={form.dateTime}
+                  minDate={pickerMinDate}
                   onChange={(date) => setForm({ ...form, dateTime: date })}
                 />
               </div>
