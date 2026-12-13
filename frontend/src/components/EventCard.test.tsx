@@ -85,4 +85,21 @@ describe('EventCard', () => {
     expect(screen.getByText(/closed/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^book$/i })).toBeDisabled();
   });
+
+  it('caps the inline ticket stepper at 6 tickets even when more seats are available', async () => {
+    const user = userEvent.setup();
+    const event = makeEvent({ ticketPrice: 20, seatsAvailable: 25 });
+
+    render(<EventCard event={event} onBook={vi.fn()} />);
+
+    await user.click(screen.getByRole('button', { name: /^book$/i }));
+    const plusBtn = screen.getByRole('button', { name: /increase tickets/i });
+
+    for (let i = 1; i < 6; i += 1) {
+      await user.click(plusBtn);
+    }
+
+    expect(plusBtn).toBeDisabled();
+    expect(screen.getByRole('button', { name: /confirm \(\$120\)/i })).toBeInTheDocument();
+  });
 });

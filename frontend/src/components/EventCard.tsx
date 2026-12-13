@@ -43,6 +43,8 @@ export function getEventTimeStatus(dateIso: string): {
   return { isPast: false, badgeText: null, isUrgent: false };
 }
 
+export const MAX_TICKETS_PER_PURCHASE = 6;
+
 export function EventCard({ event, onBook, onSelect }: EventCardProps) {
   const [stepperOpen, setStepperOpen] = useState(false);
   const [tickets, setTickets] = useState(1);
@@ -52,6 +54,7 @@ export function EventCard({ event, onBook, onSelect }: EventCardProps) {
   const isSoldOut = event.seatsAvailable <= 0;
   const isBookable = !isPast && !isSoldOut;
   const isLowSeats = !isPast && event.seatsAvailable > 0 && event.seatsAvailable <= 10;
+  const maxTickets = Math.min(event.seatsAvailable, MAX_TICKETS_PER_PURCHASE);
 
   const handleOpenStepper = () => {
     setTickets(1);
@@ -67,7 +70,7 @@ export function EventCard({ event, onBook, onSelect }: EventCardProps) {
   };
 
   const handleIncrement = () => {
-    if (tickets < event.seatsAvailable) {
+    if (tickets < maxTickets) {
       setTickets((prev) => prev + 1);
     }
   };
@@ -200,7 +203,7 @@ export function EventCard({ event, onBook, onSelect }: EventCardProps) {
                 type="button"
                 aria-label="Increase tickets"
                 onClick={handleIncrement}
-                disabled={submitting || tickets >= event.seatsAvailable}
+                disabled={submitting || tickets >= maxTickets}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-pill bg-surface text-ink shadow-sm transition-colors duration-stepper ease-stepper hover:bg-canvas disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
               >
                 <Plus className="h-4 w-4" />

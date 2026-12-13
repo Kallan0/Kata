@@ -88,6 +88,22 @@ describe('Bookings & Seat Business Rules', () => {
       expect(unchanged?.seatsAvailable).toBe(10);
     });
 
+    it('enforces a cap of 6 tickets per single purchase', async () => {
+      const { agent } = await createAgentWithRole(Role.USER, 'buyer@example.com');
+      const event = await seedEvent({ seatsAvailable: 20 });
+
+      const overCap = await agent.post(`/api/events/${event.id}/book`).send({ tickets: 7 });
+      expect(overCap.status).toBe(400);
+      expect(overCap.body.details?.tickets?.[0]).toMatch(/6/);
+
+      const unchanged = await prisma.event.findUnique({ where: { id: event.id } });
+      expect(unchanged?.seatsAvailable).toBe(20);
+
+      const atCap = await agent.post(`/api/events/${event.id}/book`).send({ tickets: 6 });
+      expect(atCap.status).toBe(201);
+      expect(atCap.body.booking.tickets).toBe(6);
+    });
+
     it('rejects booking more tickets than seatsAvailable and leaves seats unchanged', async () => {
       const { agent } = await createAgentWithRole(Role.USER, 'buyer@example.com');
       const event = await seedEvent({ seatsAvailable: 4 });

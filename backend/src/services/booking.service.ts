@@ -1,6 +1,7 @@
 import { Booking, BookingStatus, Event, Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../middleware/errorHandler';
+import { MAX_TICKETS_PER_PURCHASE } from '../schemas/booking.schema';
 import { EventDto, toEventDto } from './event.service';
 
 export interface BookingDto {
@@ -69,6 +70,12 @@ export class BookingService {
    * snapshots ticketPrice into totalPrice, and records a CONFIRMED booking.
    */
   async bookTickets(userId: string, eventId: string, tickets: number): Promise<BookingDto> {
+    if (!Number.isInteger(tickets) || tickets < 1 || tickets > MAX_TICKETS_PER_PURCHASE) {
+      throw new BadRequestError(
+        `You can book between 1 and ${MAX_TICKETS_PER_PURCHASE} tickets per purchase`,
+      );
+    }
+
     const now = new Date();
 
     const booking = await prisma.$transaction(async (tx) => {
