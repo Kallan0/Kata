@@ -116,4 +116,44 @@ describe('AdminPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Midnight Acoustic Quartet')).toBeInTheDocument();
   });
+
+  it('uses react-datepicker with an OK button and keeps the Add Event form open on backdrop clicks', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).includes('/events?includePast=true')) {
+        return jsonResponse({ events: [] });
+      }
+      return jsonResponse({ error: 'Not found' }, 404);
+    });
+
+    render(<AdminPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/no events created yet/i)).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /add event/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent(/add event/i);
+
+    const nameInput = screen.getByPlaceholderText(/chamber strings/i);
+    await user.type(nameInput, 'Autumn Quartet');
+
+    // Open react-datepicker calendar popup
+    const dateInput = screen.getByPlaceholderText(/select date & time/i);
+    await user.click(dateInput);
+
+    const okBtn = screen.getByRole('button', { name: /^ok$/i });
+    expect(okBtn).toBeInTheDocument();
+    await user.click(okBtn);
+
+    // Calendar closes while keeping entered form state intact
+    expect(screen.queryByRole('button', { name: /^ok$/i })).not.toBeInTheDocument();
+    expect((dateInput as HTMLInputElement).value).not.toBe('');
+
+    // Clicking modal backdrop must NOT wipe/close the form
+    await user.click(dialog);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/chamber strings/i)).toHaveValue('Autumn Quartet');
+  });
 });

@@ -2,32 +2,37 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { AlertBanner } from '../components/AlertBanner';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { EventDateTimePicker } from '../components/EventDateTimePicker';
 import { apiFetch, ApiError } from '../lib/api';
 import { formatPrice, formatShortDate } from '../lib/format';
 import type { EventItem } from '../types';
 
-const INITIAL_FORM = {
+interface EventFormState {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date | null;
+  ticketPrice: string;
+  seatsAvailable: string;
+}
+
+const INITIAL_FORM: EventFormState = {
   eventCode: '',
   name: '',
   venue: '',
   category: 'concert',
-  dateTime: '',
+  dateTime: null,
   ticketPrice: '',
   seatsAvailable: '',
 };
-
-function toDateTimeLocal(iso: string): string {
-  const date = new Date(iso);
-  const offset = date.getTimezoneOffset() * 60000;
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
-}
 
 export function AdminPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [form, setForm] = useState<EventFormState>(INITIAL_FORM);
 
   const [seatTarget, setSeatTarget] = useState<EventItem | null>(null);
   const [seatAmount, setSeatAmount] = useState('25');
@@ -69,7 +74,7 @@ export function AdminPage() {
       name: event.name,
       venue: event.venue,
       category: event.category.toLowerCase(),
-      dateTime: toDateTimeLocal(event.dateTime),
+      dateTime: new Date(event.dateTime),
       ticketPrice: String(event.ticketPrice),
       seatsAvailable: String(event.seatsAvailable),
     });
@@ -88,6 +93,12 @@ export function AdminPage() {
     setModalError(null);
     setError(null);
     setMessage(null);
+
+    if (!form.dateTime) {
+      setModalError('Please select a date and time.');
+      return;
+    }
+
     setSubmitting(true);
 
     const payload = {
@@ -95,7 +106,7 @@ export function AdminPage() {
       name: form.name.trim(),
       venue: form.venue.trim(),
       category: form.category.trim(),
-      dateTime: new Date(form.dateTime).toISOString(),
+      dateTime: form.dateTime.toISOString(),
       ticketPrice: Number(form.ticketPrice),
       seatsAvailable: Number(form.seatsAvailable),
     };
@@ -319,9 +330,6 @@ export function AdminPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="ios-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4 backdrop-blur-sm"
         >
           <div className="animate-modal-in flex w-full max-w-md flex-col gap-5 rounded-card border border-border bg-surface p-6 shadow-xl">
@@ -399,16 +407,16 @@ export function AdminPage() {
                 />
               </label>
 
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-label-xs text-muted">Date &amp; Time</span>
-                <input
-                  type="datetime-local"
-                  required
+              <div className="flex flex-col gap-1">
+                <label htmlFor="event-datetime" className="font-label text-label-xs text-muted">
+                  Date &amp; Time
+                </label>
+                <EventDateTimePicker
+                  id="event-datetime"
                   value={form.dateTime}
-                  onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
-                  className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+                  onChange={(date) => setForm({ ...form, dateTime: date })}
                 />
-              </label>
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "react-datepicker/dist/react-datepicker.css";
 
 @theme {
   --color-canvas: #f5f5f7;
@@ -81,4 +82,68 @@
 
 .animate-fade-up {
   animation: fadeUp 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Eventful theme overrides for react-datepicker */
+.react-datepicker-wrapper {
+  width: 100%;
+}
+
+.eventful-datepicker.react-datepicker {
+  font-family: var(--font-body);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: 0 20px 40px -12px rgba(29, 29, 31, 0.16);
+  overflow: hidden;
+}
+
+.eventful-datepicker .react-datepicker__header {
+  background-color: var(--color-canvas);
+  border-bottom: 1px solid var(--color-border);
+  padding-top: 10px;
+}
+
+.eventful-datepicker .react-datepicker__current-month,
+.eventful-datepicker .react-datepicker-time__header {
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.eventful-datepicker .react-datepicker__day-name {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.eventful-datepicker .react-datepicker__day--selected,
+.eventful-datepicker .react-datepicker__day--keyboard-selected,
+.eventful-datepicker .react-datepicker__time-container
+  .react-datepicker__time
+  .react-datepicker__time-box
+  ul.react-datepicker__time-list
+  li.react-datepicker__time-list-item--selected {
+  background-color: var(--color-burgundy);
+  color: var(--color-on-accent);
+  border-radius: 9999px;
+}
+
+.eventful-datepicker .react-datepicker__day--selected:hover,
+.eventful-datepicker .react-datepicker__time-container
+  .react-datepicker__time
+  .react-datepicker__time-box
+  ul.react-datepicker__time-list
+  li.react-datepicker__time-list-item--selected:hover {
+  background-color: var(--color-burgundy-hover);
+}
+
+.eventful-datepicker .react-datepicker__time-container {
+  border-left: 1px solid var(--color-border);
+}
+
+.eventful-datepicker .react-datepicker__children-container {
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
