@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { AlertBanner } from '../components/AlertBanner';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { apiFetch, ApiError } from '../lib/api';
 import { formatPrice, formatShortDate } from '../lib/format';
 import type { EventItem } from '../types';
@@ -30,6 +31,8 @@ export function AdminPage() {
 
   const [seatTarget, setSeatTarget] = useState<EventItem | null>(null);
   const [seatAmount, setSeatAmount] = useState('25');
+  const [deleteTarget, setDeleteTarget] = useState<EventItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -148,15 +151,22 @@ export function AdminPage() {
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const { id, name } = deleteTarget;
+    setDeleting(true);
     setError(null);
     setMessage(null);
     try {
       await apiFetch(`/events/${id}`, { method: 'DELETE' });
       setEvents((prev) => prev.filter((ev) => ev.id !== id));
       setMessage(`Deleted "${name}".`);
+      setDeleteTarget(null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to delete event.');
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -178,8 +188,12 @@ export function AdminPage() {
         </button>
       </section>
 
-      {message && <AlertBanner variant="success" message={message} />}
-      {error && <AlertBanner variant="error" message={error} />}
+      {message && (
+        <AlertBanner variant="success" message={message} onDismiss={() => setMessage(null)} />
+      )}
+      {error && (
+        <AlertBanner variant="error" message={error} onDismiss={() => setError(null)} />
+      )}
 
       <section
         aria-label="Events table"
@@ -286,8 +300,8 @@ export function AdminPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(ev.id, ev.name)}
-                        className="rounded-pill bg-burgundy-soft px-3 py-1 font-label text-label-xs text-burgundy transition-colors duration-stepper ease-stepper hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+                        onClick={() => setDeleteTarget(ev)}
+                        className="rounded-pill bg-black px-3 py-1 font-label text-label-xs text-on-accent transition-colors duration-stepper ease-stepper hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                       >
                         Delete
                       </button>
@@ -325,7 +339,13 @@ export function AdminPage() {
               </button>
             </div>
 
-            {modalError && <AlertBanner variant="error" message={modalError} />}
+            {modalError && (
+              <AlertBanner
+                variant="error"
+                message={modalError}
+                onDismiss={() => setModalError(null)}
+              />
+            )}
 
             <form onSubmit={handleSaveEvent} className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-3">
@@ -470,7 +490,13 @@ export function AdminPage() {
               (currently {seatTarget.seatsAvailable} seats).
             </p>
 
-            {modalError && <AlertBanner variant="error" message={modalError} />}
+            {modalError && (
+              <AlertBanner
+                variant="error"
+                message={modalError}
+                onDismiss={() => setModalError(null)}
+              />
+            )}
 
             <form onSubmit={handleAddSeatsSubmit} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1">
@@ -506,6 +532,40 @@ export function AdminPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Event?"
+        description="This permanently removes the event listing. Events with existing bookings cannot be deleted."
+        cancelLabel="Keep Event"
+        confirmLabel="Confirm Delete"
+        confirmingLabel="Deleting..."
+        confirmVariant="black"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      >
+        {deleteTarget && (
+          <div className="flex flex-col gap-2 rounded-input border border-border bg-canvas p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-meta text-meta text-muted">Event</span>
+              <span className="text-right font-body text-body-sm font-semibold text-ink">
+                {deleteTarget.name}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-meta text-meta text-muted">Code</span>
+              <span className="font-body text-body-sm text-ink">{deleteTarget.eventCode}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-meta text-meta text-muted">Venue</span>
+              <span className="text-right font-body text-body-sm text-ink">
+                {deleteTarget.venue}
+              </span>
+            </div>
+          </div>
+        )}
+      </ConfirmDialog>
     </main>
   );
 }
