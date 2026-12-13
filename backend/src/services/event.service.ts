@@ -1,6 +1,6 @@
 import { Event, Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
-import { ConflictError, NotFoundError } from '../middleware/errorHandler';
+import { BadRequestError, ConflictError, NotFoundError } from '../middleware/errorHandler';
 import { CreateEventInput, EventQueryInput, UpdateEventInput } from '../schemas/event.schema';
 
 export interface EventDto {
@@ -101,6 +101,14 @@ export class EventService {
 
     if (input.eventCode && input.eventCode !== existing.eventCode) {
       await this.ensureUniqueEventCode(input.eventCode);
+    }
+
+    if (
+      input.dateTime !== undefined &&
+      input.dateTime.getTime() !== existing.dateTime.getTime() &&
+      input.dateTime.getTime() <= Date.now()
+    ) {
+      throw new BadRequestError('Event dateTime must be in the future');
     }
 
     const updated = await prisma.event.update({

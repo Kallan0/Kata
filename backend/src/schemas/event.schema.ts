@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const createEventSchema = z.object({
+const baseEventSchema = z.object({
   eventCode: z.string().trim().min(2, 'Event code is required').max(50),
   name: z.string().trim().min(2, 'Event name is required').max(150),
   venue: z.string().trim().min(2, 'Venue is required').max(200),
@@ -16,7 +16,13 @@ export const createEventSchema = z.object({
     .nonnegative('Seats available cannot be negative'),
 });
 
-export const updateEventSchema = createEventSchema.partial().refine(
+export const createEventSchema = baseEventSchema.extend({
+  dateTime: baseEventSchema.shape.dateTime.refine((date) => date.getTime() > Date.now(), {
+    message: 'Event dateTime must be in the future',
+  }),
+});
+
+export const updateEventSchema = baseEventSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
   { message: 'At least one field must be provided to update' },
 );

@@ -140,6 +140,25 @@ describe('Events CRUD & Search', () => {
       });
       expect(badSeats.status).toBe(400);
     });
+
+    it('rejects creating an event with a past dateTime (e.g. yesterday) with 400', async () => {
+      const { agent } = await createAgentWithRole(Role.ADMIN, 'admin@example.com');
+
+      const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const res = await agent.post('/api/events').send({
+        eventCode: 'PAST-CREATE-1',
+        name: 'Yesterday Event',
+        venue: 'Venue',
+        category: 'concert',
+        dateTime: yesterday,
+        ticketPrice: 25,
+        seatsAvailable: 50,
+      });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('Validation failed');
+      expect(res.body.details.dateTime[0]).toMatch(/future/i);
+    });
   });
 
   describe('GET /api/events & GET /api/events/search', () => {
@@ -310,6 +329,12 @@ describe('Events CRUD & Search', () => {
         .put('/api/events/non-existent-id')
         .send({ name: 'Updated Name' });
       expect(missingUpdate.status).toBe(404);
+
+      const pastUpdate = await agent.put(`/api/events/${e1.id}`).send({
+        dateTime: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      });
+      expect(pastUpdate.status).toBe(400);
+      expect(pastUpdate.body.error).toMatch(/future/i);
     });
 
     it('deletes an event without bookings and rejects deletion with 409 if bookings exist', async () => {
