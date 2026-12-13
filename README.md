@@ -112,14 +112,15 @@ npm run dev
   - `src/services/booking.service.ts`: `94.16%`
 
 ### Frontend (`cd frontend && npm test`)
-- **7 test files, 16 / 16 tests passed:**
+- **8 test files, 22 / 22 tests passed:**
   - `src/components/EventCard.test.tsx` (3 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($total)`), sold-out/past disabled states, and event detail modal trigger
   - `src/components/ProtectedRoute.test.tsx` (3 tests) — unauthenticated `/login` redirect and `ADMIN` role route enforcement
   - `src/components/AlertBanner.test.tsx` (2 tests) — 5-second auto-dismiss timeout and manual close behavior
+  - `src/context/AuthContext.test.tsx` (3 tests) — `localStorage` session hint skipping unauthenticated `/api/auth/me` calls and clearing on `401`/logout
   - `src/components/Navbar.test.tsx` (1 test) — black `Sign Out` button and confirmation modal workflow
   - `src/pages/MyBookingsPage.test.tsx` (1 test) — red `Cancel Booking` button and confirmation modal workflow
-  - `src/pages/AdminPage.test.tsx` (2 tests) — black `Delete` button, confirmation modal workflow, and `409 Conflict` error handling
-  - `src/pages/AuthPage.test.tsx` (4 tests) — segmented `Sign In` / `Register` mode switching, skipping `fetch` on validation failure + surfacing `401` errors, and locking submit with cooldown on `429` or 5 consecutive failures
+  - `src/pages/AdminPage.test.tsx` (3 tests) — black `Delete` button, confirmation modal workflow, `409 Conflict` error handling, and `react-datepicker` **OK / Cancel** + backdrop persistence
+  - `src/pages/AuthPage.test.tsx` (6 tests) — segmented `Sign In` / `Register` mode switching, password eye toggle, floating background collage, skipping `fetch` on validation failure + surfacing `401` errors, and locking submit with cooldown on `429` or 5 consecutive failures
 
 ---
 
@@ -150,8 +151,8 @@ Run both servers (`backend` on `:4000`, `frontend` on `:5173`) and open `http://
 
 | Feature | Proposed Implementation | Why Deferred from MVP |
 | :--- | :--- | :--- |
+| **Google Maps Venue Location Integration** | Add `latitude`, `longitude`, and `googlePlaceId` to the `Event` schema; integrate Google Places Autocomplete (`@vis.gl/react-google-maps`) in the Admin Add/Edit Event modal to pick exact coordinates; display an interactive map pin and "Get Directions" link inside the Event Details modal. | Keeps MVP free of Google Maps API key / billing setup while storing venue names cleanly in `Event.venue`. |
 | **`PENDING` Booking Status & Payment Holds** | Add `PENDING` to `BookingStatus` + an `expiresAt` timestamp; integrate Stripe Checkout; run a background worker (BullMQ/Redis or cron) to release unpaid seats after 10 minutes. | Avoids orphaned seat-locks and keeps MVP aligned with the specification's two-state booking flow. |
-| **PostgreSQL Migration** | Switch `prisma/schema.prisma` provider back to `postgresql` with `@db.Decimal(10, 2)` and run against Docker/managed Postgres. | Local SQLite enabled zero-dependency TDD execution without local DB credentials. |
 | **Google OAuth 2.0** | Make `User.password` nullable, add `provider`/`providerId`, verify Google ID tokens via `google-auth-library` on `POST /api/auth/google`, and issue the same `httpOnly` JWT cookie. | Not required by the spec; avoids account-merging edge cases during TDD. |
 | **Scalable Full-Text Search** | Replace `contains` queries with PostgreSQL `pg_trgm` GIN indexes or `tsvector` full-text search + cursor-based pagination. | Sequential scans are fast enough for kata-scale datasets. |
 | **Server-Synced Countdown Clock** | Return a `serverTime` header/field from `/api/events` to compute clock offset on the client, preventing drift if a user's system clock is wrong. | The server-side transaction already enforces the hard cutoff; client offset is a UX polish item. |
