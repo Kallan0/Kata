@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -34,7 +34,7 @@ model Event {
   venue          String
   category       String
   dateTime       DateTime
-  ticketPrice    Decimal
+  ticketPrice    Decimal   @db.Decimal(10, 2)
   seatsAvailable Int
   bookings       Booking[]
   createdAt      DateTime  @default(now())
@@ -46,7 +46,7 @@ model Booking {
   userId     String
   eventId    String
   tickets    Int
-  totalPrice Decimal
+  totalPrice Decimal       @db.Decimal(10, 2)
   status     BookingStatus @default(CONFIRMED)
   bookedAt   DateTime      @default(now())
 

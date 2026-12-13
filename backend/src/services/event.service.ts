@@ -43,14 +43,20 @@ function buildEventWhere(filters: EventQueryInput): Prisma.EventWhereInput {
   }
   if (filters.q) {
     conditions.push({
-      OR: [{ name: { contains: filters.q } }, { venue: { contains: filters.q } }],
+      OR: [
+        { name: { contains: filters.q, mode: 'insensitive' } },
+        { venue: { contains: filters.q, mode: 'insensitive' } },
+      ],
     });
   }
   if (filters.name) {
-    conditions.push({ name: { contains: filters.name } });
+    conditions.push({ name: { contains: filters.name, mode: 'insensitive' } });
   }
   if (filters.venue) {
-    conditions.push({ venue: { contains: filters.venue } });
+    conditions.push({ venue: { contains: filters.venue, mode: 'insensitive' } });
+  }
+  if (filters.category) {
+    conditions.push({ category: { equals: filters.category, mode: 'insensitive' } });
   }
 
   return conditions.length > 0 ? { AND: conditions } : {};
@@ -67,11 +73,7 @@ export class EventService {
       orderBy: { dateTime: 'asc' },
     });
 
-    const filtered = filters.category
-      ? events.filter((e) => e.category.toLowerCase() === filters.category!.toLowerCase())
-      : events;
-
-    return filtered.map(toEventDto);
+    return events.map(toEventDto);
   }
 
   async createEvent(input: CreateEventInput): Promise<EventDto> {

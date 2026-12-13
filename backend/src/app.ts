@@ -14,6 +14,8 @@ import { healthRouter } from './routes/health.routes';
 export function createApp(): Express {
   const app = express();
 
+  app.set('trust proxy', 1);
+
   app.use(
     cors({
       origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),

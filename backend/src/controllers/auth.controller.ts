@@ -7,10 +7,11 @@ import { authService } from '../services/auth.service';
 const COOKIE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 function baseCookieOptions(): CookieOptions {
+  const isProd = env.NODE_ENV === 'production';
   return {
     httpOnly: true,
-    sameSite: 'strict',
-    secure: env.NODE_ENV === 'production',
+    sameSite: isProd ? 'none' : 'strict',
+    secure: isProd,
     path: '/',
   };
 }
