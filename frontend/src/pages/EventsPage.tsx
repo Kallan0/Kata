@@ -298,6 +298,7 @@ export function EventsPage() {
         <AlertBanner
           variant="success"
           message={banner}
+          onDismiss={() => setBanner(null)}
           action={
             <Link to="/bookings" className="font-semibold underline hover:opacity-80">
               View My Bookings
@@ -306,7 +307,7 @@ export function EventsPage() {
         />
       )}
 
-      {error && <AlertBanner variant="error" message={error} />}
+      {error && <AlertBanner variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {loading ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

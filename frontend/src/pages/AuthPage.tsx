@@ -177,7 +177,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
           </button>
         </div>
 
-        {error && <AlertBanner variant="error" message={error} />}
+        {error && <AlertBanner variant="error" message={error} onDismiss={() => setError(null)} />}
 
         <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!isLogin && (
