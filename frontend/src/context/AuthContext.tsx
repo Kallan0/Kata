@@ -9,6 +9,28 @@ import {
 import { apiFetch, registerUnauthorizedHandler } from '../lib/api';
 import type { User } from '../types';
 
+export const SESSION_HINT_KEY = 'eventful_has_session';
+
+function hasSessionHint(): boolean {
+  try {
+    return window.localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setSessionHint(active: boolean): void {
+  try {
+    if (active) {
+      window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browser modes
+  }
+}
+
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
@@ -22,13 +44,15 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => hasSessionHint());
 
   const refreshUser = useCallback(async () => {
     try {
       const data = await apiFetch<{ user: User }>('/auth/me');
+      setSessionHint(true);
       setUser(data.user);
     } catch {
+      setSessionHint(false);
       setUser(null);
     } finally {
       setLoading(false);
@@ -36,11 +60,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!hasSessionHint()) {
+      setLoading(false);
+      return;
+    }
     refreshUser();
   }, [refreshUser]);
 
   useEffect(() => {
     registerUnauthorizedHandler(() => {
+      setSessionHint(false);
       setUser(null);
     });
     return () => registerUnauthorizedHandler(null);
@@ -51,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+    setSessionHint(true);
     setUser(data.user);
     return data.user;
   }, []);
@@ -60,13 +90,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ name, email, password }),
     });
+    setSessionHint(true);
     setUser(data.user);
     return data.user;
   }, []);
 
   const logout = useCallback(async () => {
-    await apiFetch<{ message: string }>('/auth/logout', { method: 'POST' });
-    setUser(null);
+    try {
+      await apiFetch<{ message: string }>('/auth/logout', { method: 'POST' });
+    } finally {
+      setSessionHint(false);
+      setUser(null);
+    }
   }, []);
 
   return (
