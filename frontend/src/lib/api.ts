@@ -17,7 +17,35 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
+export const AUTH_TOKEN_STORAGE_KEY = 'eventful_auth_token';
+
+export function getAuthToken(): string | null {
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browser modes
+  }
+}
+
+export function normalizeApiBase(raw?: string): string {
+  if (!raw || !raw.trim()) return '/api';
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL);
 
 type UnauthorizedHandler = () => void;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
@@ -31,6 +59,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  const token = getAuthToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
 
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -43,8 +75,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   if (!response.ok) {
     const isAuthCheck = path === '/auth/me' || path === '/auth/login' || path === '/auth/register';
-    if (response.status === 401 && !isAuthCheck && unauthorizedHandler) {
-      unauthorizedHandler();
+    if (response.status === 401) {
+      setAuthToken(null);
+      if (!isAuthCheck && unauthorizedHandler) {
+        unauthorizedHandler();
+      }
     }
     const retryAfterHeader = response.headers.get('retry-after');
     const parsedRetry = retryAfterHeader ? Number(retryAfterHeader) : NaN;

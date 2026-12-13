@@ -6,7 +6,7 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { apiFetch, registerUnauthorizedHandler } from '../lib/api';
+import { apiFetch, registerUnauthorizedHandler, setAuthToken } from '../lib/api';
 import type { User } from '../types';
 
 export const SESSION_HINT_KEY = 'eventful_has_session';
@@ -53,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data.user);
     } catch {
       setSessionHint(false);
+      setAuthToken(null);
       setUser(null);
     } finally {
       setLoading(false);
@@ -70,27 +71,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     registerUnauthorizedHandler(() => {
       setSessionHint(false);
+      setAuthToken(null);
       setUser(null);
     });
     return () => registerUnauthorizedHandler(null);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const data = await apiFetch<{ user: User }>('/auth/login', {
+    const data = await apiFetch<{ user: User; token?: string }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
     setSessionHint(true);
+    if (data.token) setAuthToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
-    const data = await apiFetch<{ user: User }>('/auth/register', {
+    const data = await apiFetch<{ user: User; token?: string }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify({ name, email, password }),
     });
     setSessionHint(true);
+    if (data.token) setAuthToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
@@ -100,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await apiFetch<{ message: string }>('/auth/logout', { method: 'POST' });
     } finally {
       setSessionHint(false);
+      setAuthToken(null);
       setUser(null);
     }
   }, []);
