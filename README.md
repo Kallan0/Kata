@@ -104,21 +104,22 @@ npm run dev
 ## Test Suite & Coverage Report
 
 ### Backend (`cd backend && npm run test:coverage`)
-- **4 test files, 33 / 33 tests passed:**
+- **4 test files, 34 / 34 tests passed:**
   - `tests/health.test.ts` (2 tests) — `/api/health` connectivity & JSON 404 fallback
   - `tests/auth.test.ts` (11 tests) — registration, bcrypt hashing, duplicate email `409`, `httpOnly` `SameSite=Strict` cookies, `Authorization: Bearer` fallback, login rate limiting (`429`), `/api/auth/me`, expired/tampered token rejection, logout, `requireAdmin` guard
-  - `tests/events.test.ts` (9 tests) — role guards, unique `eventCode` enforcement, input validation, upcoming vs. past filtering, multi-criteria search, update conflicts, booking-protected deletion
+  - `tests/events.test.ts` (10 tests) — role guards, unique `eventCode` enforcement, input validation (including future-only `dateTime` checks), upcoming vs. past filtering, multi-criteria search, update conflicts, booking-protected deletion
   - `tests/bookings.test.ts` (11 tests) — atomic booking, price snapshot immutability, invalid/over-capacity rejection, 6-ticket single-purchase cap, past-event rejection, concurrent booking race protection, `add-seats`, user isolation, owner-only cancellation, double-cancel prevention, post-start cancellation block
 - **V8 Coverage Summary:**
-  - **All files:** `94.1%` Statements · `87.71%` Branches · `100%` Functions · `94.1%` Lines
+  - **All files:** `94.19%` Statements · `88.13%` Branches · `100%` Functions · `94.19%` Lines
   - `src/services/auth.service.ts`: `100%`
-  - `src/services/event.service.ts`: `99.13%`
+  - `src/services/event.service.ts`: `99.18%`
   - `src/services/booking.service.ts`: `91.26%`
 
 ### Frontend (`cd frontend && npm test`)
-- **9 test files, 25 / 25 tests passed:**
+- **10 test files, 28 / 28 tests passed:**
   - `src/lib/api.test.ts` (2 tests) — `VITE_API_URL` `/api` suffix normalization and `Authorization: Bearer` fallback header attachment
   - `src/components/EventCard.test.tsx` (4 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($total)`), 6-ticket per-purchase cap, sold-out/past disabled states, and event detail modal trigger
+  - `src/components/EventDateTimePicker.test.tsx` (3 tests) — `react-datepicker` day/time picking with **OK / Cancel**, `null` initialization, raw typing prevention, and `minDate` blocking past dates
   - `src/components/ProtectedRoute.test.tsx` (3 tests) — unauthenticated `/login` redirect and `ADMIN` role route enforcement
   - `src/components/AlertBanner.test.tsx` (2 tests) — 5-second auto-dismiss timeout and manual close behavior
   - `src/context/AuthContext.test.tsx` (3 tests) — `localStorage` session hint skipping unauthenticated `/api/auth/me` calls and clearing on `401`/logout
