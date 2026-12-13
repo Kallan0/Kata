@@ -15,7 +15,7 @@ A full-stack **Event Ticket Booking System** built with **Test-Driven Developmen
 - **Atomic Bookings & Seat Integrity:** Ticket bookings (`POST /api/events/:id/book`) and cancellations (`POST /api/bookings/:id/cancel`) execute inside `prisma.$transaction()` using conditional `updateMany` checks (`dateTime > now`, `seatsAvailable >= tickets`) to prevent overbooking under concurrent requests.
 - **Price Snapshotting:** `Booking.totalPrice` stores `ticketPrice * tickets` at booking time so later price updates by an admin never alter historical bookings.
 - **Unified Event Listing & Search:** `GET /api/events` and `GET /api/events/search` share a single `EventService.listEvents(filters)` query builder, returning upcoming events by default (`dateTime > now`) with `?includePast=true` support.
-- **Database:** File-backed **SQLite** via Prisma ORM (`dev.db` and isolated `test.db`) for zero-friction local setup and full test isolation.
+- **Database:** **PostgreSQL (Neon)** via Prisma ORM (`@db.Decimal(10, 2)` precision and case-insensitive `ILIKE` search) for cloud-ready persistence and test isolation.
 
 ---
 
@@ -23,7 +23,7 @@ A full-stack **Event Ticket Booking System** built with **Test-Driven Developmen
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Backend** | Node.js, TypeScript, Express, Prisma ORM, SQLite, Zod, bcryptjs, jsonwebtoken |
+| **Backend** | Node.js, TypeScript, Express, Prisma ORM, PostgreSQL (Neon), Zod, bcryptjs, jsonwebtoken |
 | **Backend Testing & Quality** | Vitest, Supertest, `@vitest/coverage-v8`, ESLint, Prettier |
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, React Router v7, Lucide Icons |
 | **Frontend Testing** | Vitest, React Testing Library, `@testing-library/jest-dom`, jsdom |
@@ -45,9 +45,8 @@ npm install
 cp .env.example .env
 cp .env.test.example .env.test
 
-# Apply Prisma migrations to dev.db and test.db
+# Apply Prisma migrations to your PostgreSQL database
 npx prisma migrate deploy
-DATABASE_URL="file:./test.db" npx prisma migrate deploy
 
 # Seed initial Admin, Demo User, and sample events
 npm run prisma:seed
@@ -70,8 +69,8 @@ npm run dev
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Admin** | `admin@kataevents.com` | `Admin@123456` |
 | **User** | `user@kataevents.com` | `User@123456` |
+| **Admin** | `admin@kataevents.com` | `Admin@123456` |
 
 *(Use `admin@kataevents.com` / `Admin@123456` or `user@kataevents.com` / `User@123456` on `/login`.)*
 
@@ -113,9 +112,13 @@ npm run dev
   - `src/services/booking.service.ts`: `94.16%`
 
 ### Frontend (`cd frontend && npm test`)
-- **3 test files, 10 / 10 tests passed:**
+- **7 test files, 16 / 16 tests passed:**
   - `src/components/EventCard.test.tsx` (3 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($total)`), sold-out/past disabled states, and event detail modal trigger
   - `src/components/ProtectedRoute.test.tsx` (3 tests) — unauthenticated `/login` redirect and `ADMIN` role route enforcement
+  - `src/components/AlertBanner.test.tsx` (2 tests) — 5-second auto-dismiss timeout and manual close behavior
+  - `src/components/Navbar.test.tsx` (1 test) — black `Sign Out` button and confirmation modal workflow
+  - `src/pages/MyBookingsPage.test.tsx` (1 test) — red `Cancel Booking` button and confirmation modal workflow
+  - `src/pages/AdminPage.test.tsx` (2 tests) — black `Delete` button, confirmation modal workflow, and `409 Conflict` error handling
   - `src/pages/AuthPage.test.tsx` (4 tests) — segmented `Sign In` / `Register` mode switching, skipping `fetch` on validation failure + surfacing `401` errors, and locking submit with cooldown on `429` or 5 consecutive failures
 
 ---
