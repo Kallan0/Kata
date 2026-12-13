@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { AlertBanner } from '../components/AlertBanner';
+import { AuthFloatingBackground } from '../components/auth-background';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 
@@ -37,6 +39,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -44,6 +47,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
   useEffect(() => {
     setMode(initialMode);
+    setShowPassword(false);
     setError(null);
   }, [initialMode]);
 
@@ -70,6 +74,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
   const switchMode = (nextMode: 'login' | 'register') => {
     setMode(nextMode);
+    setShowPassword(false);
     setError(null);
   };
 
@@ -130,8 +135,9 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
-      <div className="flex w-full max-w-md flex-col gap-6 rounded-card border border-border bg-surface p-8 shadow-sm">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-canvas px-4 py-12">
+      <AuthFloatingBackground />
+      <div className="relative z-10 flex w-full max-w-md flex-col gap-6 rounded-card border border-border bg-surface p-8 shadow-md">
         <div className="flex flex-col items-center gap-2 text-center">
           <div className="inline-flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-pill bg-burgundy" aria-hidden="true" />
@@ -207,18 +213,36 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             />
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-xs text-muted">Password</span>
-            <input
-              type="password"
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-              className="min-h-10 w-full rounded-input border border-border bg-canvas px-3 py-2 font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
-            />
-          </label>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="auth-password" className="font-label text-label-xs text-muted">
+              Password
+            </label>
+            <div className="relative flex items-center">
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                className="min-h-10 w-full rounded-input border border-border bg-canvas py-2 pl-3 pr-10 font-body text-body-sm text-ink placeholder:text-muted focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                className="absolute right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-pill text-muted transition-colors duration-stepper ease-stepper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
 
           <button
             type="submit"

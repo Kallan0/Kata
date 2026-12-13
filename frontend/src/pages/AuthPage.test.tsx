@@ -26,6 +26,7 @@ function renderWithRealAuth() {
 describe('AuthPage', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    window.localStorage.clear();
   });
 
   it('switches cleanly between Sign In and Register segmented tabs', async () => {
@@ -67,10 +68,7 @@ describe('AuthPage', () => {
 
     renderWithRealAuth();
 
-    await waitFor(() => {
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-    });
-    fetchSpy.mockClear();
+    expect(fetchSpy).not.toHaveBeenCalled();
 
     // Submit empty login form -> validation fails, fetch must NOT be called
     await user.click(screen.getByRole('button', { name: /sign in/i }));
@@ -79,7 +77,7 @@ describe('AuthPage', () => {
 
     // Submit valid login form -> fetch IS called and 401 failure message is rendered
     await user.type(screen.getByLabelText(/email/i), 'clara@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'WrongPassword!');
+    await user.type(screen.getByLabelText(/^password$/i), 'WrongPassword!');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
@@ -109,11 +107,10 @@ describe('AuthPage', () => {
       });
 
     renderWithRealAuth();
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
-    fetchSpy.mockClear();
+    expect(fetchSpy).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText(/email/i), 'clara@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'Password123!');
+    await user.type(screen.getByLabelText(/^password$/i), 'Password123!');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
@@ -142,11 +139,10 @@ describe('AuthPage', () => {
       });
 
     renderWithRealAuth();
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
-    fetchSpy.mockClear();
+    expect(fetchSpy).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText(/email/i), 'clara@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'WrongPass!');
+    await user.type(screen.getByLabelText(/^password$/i), 'WrongPass!');
 
     for (let i = 0; i < 5; i += 1) {
       await user.click(screen.getByRole('button', { name: /sign in/i }));
@@ -159,5 +155,63 @@ describe('AuthPage', () => {
 
     await user.click(lockedButton);
     expect(fetchSpy).toHaveBeenCalledTimes(5);
+  });
+
+  it('toggles password visibility with the eye button and resets on tab switch', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: null,
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+      refreshUser: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthPage initialMode="login" />
+      </MemoryRouter>,
+    );
+
+    const passwordInput = screen.getByLabelText(/^password$/i);
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    const showBtn = screen.getByRole('button', { name: /show password/i });
+    await user.click(showBtn);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: /hide password/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await user.click(screen.getByRole('tab', { name: /register/i }));
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: /show password/i }));
+    expect(passwordInput).toHaveAttribute('type', 'text');
+  });
+
+  it('renders the decorative floating events background behind the auth card', () => {
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: null,
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+      refreshUser: vi.fn(),
+    });
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthPage initialMode="login" />
+      </MemoryRouter>,
+    );
+
+    const bgLayer = container.querySelector('[data-testid="auth-floating-background"]');
+    expect(bgLayer).toBeInTheDocument();
+    expect(bgLayer).toHaveAttribute('aria-hidden', 'true');
+    expect(bgLayer).toHaveTextContent('Midnight Indie Live');
+    expect(bgLayer).toHaveTextContent('Champions Final Watch');
   });
 });
