@@ -1,6 +1,15 @@
-import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, Role } from '@prisma/client';
+
+const testEnvPath = path.resolve(process.cwd(), '.env.test');
+if (fs.existsSync(testEnvPath)) {
+  dotenv.config({ path: testEnvPath, override: true });
+} else {
+  dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+}
 
 const prisma = new PrismaClient();
 
@@ -90,7 +99,8 @@ async function main() {
     });
   }
 
-  console.log(`Seeded admin (${admin.email}), demo user (${user.email}), and ${events.length} events.`);
+  const targetDb = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).pathname.replace(/^\//, '') : 'unknown';
+  console.log(`Seeded [${targetDb}] with admin (${admin.email}), demo user (${user.email}), and ${events.length} events.`);
 }
 
 main()
