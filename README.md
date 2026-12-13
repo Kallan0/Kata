@@ -11,7 +11,7 @@ A full-stack **Event Ticket Booking System** built with **Test-Driven Developmen
   - `controllers/` → Request/response translation only
   - `services/` → Business rules, Prisma queries, and atomic transactions
   - `middleware/` → JWT cookie authentication (`authenticate`), role checks (`requireAdmin`), Zod request validation (`validate`), and centralized `AppError` handling (`errorHandler`)
-- **Authentication:** JWT stored in `httpOnly`, `SameSite=Strict` cookies to mitigate XSS token theft, paired with `GET /api/auth/me` for active frontend route guards and `POST /api/auth/logout` for session teardown.
+- **Authentication:** JWT stored in `httpOnly`, `SameSite=Strict` cookies to mitigate XSS token theft, with an `Authorization: Bearer <token>` fallback for cross-origin deployments, paired with `GET /api/auth/me` for active frontend route guards and `POST /api/auth/logout` for session teardown.
 - **Atomic Bookings & Seat Integrity:** Ticket bookings (`POST /api/events/:id/book`) and cancellations (`POST /api/bookings/:id/cancel`) execute inside `prisma.$transaction()` using conditional `updateMany` checks (`dateTime > now`, `seatsAvailable >= tickets`) to prevent overbooking under concurrent requests.
 - **Price Snapshotting:** `Booking.totalPrice` stores `ticketPrice * tickets` at booking time so later price updates by an admin never alter historical bookings.
 - **Unified Event Listing & Search:** `GET /api/events` and `GET /api/events/search` share a single `EventService.listEvents(filters)` query builder, returning upcoming events by default (`dateTime > now`) with `?includePast=true` support.
@@ -65,6 +65,10 @@ npm install
 npm run dev
 ```
 
+#### SPA Fallback Routing (Separate Frontend Deployment)
+- `frontend/vercel.json` rewrites all non-file routes (`/(.*)`) to `/index.html` on Vercel.
+- `frontend/public/_redirects` (`/* /index.html 200`) is copied by Vite into `dist/_redirects` for Netlify and Render Static Sites so direct reloads on `/bookings`, `/admin`, or `/login` never 404.
+
 ### Seeded Demo Accounts
 
 | Role | Email | Password |
@@ -100,20 +104,21 @@ npm run dev
 ## Test Suite & Coverage Report
 
 ### Backend (`cd backend && npm run test:coverage`)
-- **4 test files, 31 / 31 tests passed:**
+- **4 test files, 33 / 33 tests passed:**
   - `tests/health.test.ts` (2 tests) — `/api/health` connectivity & JSON 404 fallback
-  - `tests/auth.test.ts` (10 tests) — registration, bcrypt hashing, duplicate email `409`, `httpOnly` `SameSite=Strict` cookies, login rate limiting (`429`), `/api/auth/me`, expired/tampered token rejection, logout, `requireAdmin` guard
+  - `tests/auth.test.ts` (11 tests) — registration, bcrypt hashing, duplicate email `409`, `httpOnly` `SameSite=Strict` cookies, `Authorization: Bearer` fallback, login rate limiting (`429`), `/api/auth/me`, expired/tampered token rejection, logout, `requireAdmin` guard
   - `tests/events.test.ts` (9 tests) — role guards, unique `eventCode` enforcement, input validation, upcoming vs. past filtering, multi-criteria search, update conflicts, booking-protected deletion
-  - `tests/bookings.test.ts` (10 tests) — atomic booking, price snapshot immutability, invalid/over-capacity rejection, past-event rejection, concurrent booking race protection, `add-seats`, user isolation, owner-only cancellation, double-cancel prevention, post-start cancellation block
+  - `tests/bookings.test.ts` (11 tests) — atomic booking, price snapshot immutability, invalid/over-capacity rejection, 6-ticket single-purchase cap, past-event rejection, concurrent booking race protection, `add-seats`, user isolation, owner-only cancellation, double-cancel prevention, post-start cancellation block
 - **V8 Coverage Summary:**
-  - **All files:** `94.15%` Statements · `89.03%` Branches · `100%` Functions · `94.15%` Lines
+  - **All files:** `94.1%` Statements · `87.71%` Branches · `100%` Functions · `94.1%` Lines
   - `src/services/auth.service.ts`: `100%`
-  - `src/services/event.service.ts`: `99.07%`
-  - `src/services/booking.service.ts`: `94.16%`
+  - `src/services/event.service.ts`: `99.13%`
+  - `src/services/booking.service.ts`: `91.26%`
 
 ### Frontend (`cd frontend && npm test`)
-- **8 test files, 22 / 22 tests passed:**
-  - `src/components/EventCard.test.tsx` (3 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($total)`), sold-out/past disabled states, and event detail modal trigger
+- **9 test files, 25 / 25 tests passed:**
+  - `src/lib/api.test.ts` (2 tests) — `VITE_API_URL` `/api` suffix normalization and `Authorization: Bearer` fallback header attachment
+  - `src/components/EventCard.test.tsx` (4 tests) — live time-status badges (`Event has started`, `About to start`, `Starts in Xh`), inline stepper (`Book` → `- 1 +` → `Confirm ($total)`), 6-ticket per-purchase cap, sold-out/past disabled states, and event detail modal trigger
   - `src/components/ProtectedRoute.test.tsx` (3 tests) — unauthenticated `/login` redirect and `ADMIN` role route enforcement
   - `src/components/AlertBanner.test.tsx` (2 tests) — 5-second auto-dismiss timeout and manual close behavior
   - `src/context/AuthContext.test.tsx` (3 tests) — `localStorage` session hint skipping unauthenticated `/api/auth/me` calls and clearing on `401`/logout
