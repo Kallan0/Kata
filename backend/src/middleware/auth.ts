@@ -18,7 +18,13 @@ export const AUTH_COOKIE_NAME = 'token';
  */
 export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
-    const token = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
+    const cookieToken = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length).trim()
+      : undefined;
+    const token = cookieToken || bearerToken;
+
     if (!token) {
       throw new UnauthorizedError('Authentication required');
     }

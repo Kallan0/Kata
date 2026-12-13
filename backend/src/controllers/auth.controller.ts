@@ -24,7 +24,7 @@ export class AuthController {
         ...baseCookieOptions(),
         maxAge: COOKIE_MAX_AGE_MS,
       });
-      res.status(201).json({ user: result.user });
+      res.status(201).json({ user: result.user, token: result.token });
     } catch (err) {
       next(err);
     }
@@ -37,7 +37,7 @@ export class AuthController {
         ...baseCookieOptions(),
         maxAge: COOKIE_MAX_AGE_MS,
       });
-      res.status(200).json({ user: result.user });
+      res.status(200).json({ user: result.user, token: result.token });
     } catch (err) {
       next(err);
     }

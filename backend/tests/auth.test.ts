@@ -206,6 +206,28 @@ describe('Authentication & Authorization', () => {
       const afterLogout = await agent.get('/api/auth/me');
       expect(afterLogout.status).toBe(401);
     });
+
+    it('accepts Authorization Bearer token fallback for cross-origin clients without cookies', async () => {
+      const reg = await request(app).post('/api/auth/register').send({
+        name: 'Bearer User',
+        email: 'bearer@example.com',
+        password: 'Password123!',
+      });
+
+      expect(reg.status).toBe(201);
+      expect(reg.body.token).toBeTypeOf('string');
+
+      const me = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${reg.body.token}`);
+      expect(me.status).toBe(200);
+      expect(me.body.user.email).toBe('bearer@example.com');
+
+      const badBearer = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', 'Bearer invalid.token');
+      expect(badBearer.status).toBe(401);
+    });
   });
 
   describe('requireAdmin guard', () => {
